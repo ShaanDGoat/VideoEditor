@@ -127,8 +127,6 @@ public:
    */
   double getTotalDuration() const;
 
-<<<<<<< HEAD
-=======
   void setFilter(const IFilter& filter) {
     this->filter = &filter;
   }
@@ -141,16 +139,12 @@ public:
     return none;
   }
 
->>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 private:
   std::string name;
   Color color;
   bool visible;
   std::vector<TimelineEntry> entries;
-<<<<<<< HEAD
-=======
   const IFilter* filter = nullptr;
->>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 
   /**
    * @brief Check if an entry would overlap with existing entries
