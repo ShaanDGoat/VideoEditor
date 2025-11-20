@@ -148,10 +148,27 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Disolve", [this]() {
     // Set the transparency of the trackColor to disolve over time
+
+    std::string code =
+    "trackColor.a *= (1.0 - time);\n";
+
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Special", [this]() {
     // Come up with your own filter.
+    // warm temperature filter (like red, but many colors)
+    std::string code =
+    "trackColor.r += 0.1;\n"
+    "trackColor.g += 0.05;\n"
+    "trackColor.b -= 0.05;\n";
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 }
 
