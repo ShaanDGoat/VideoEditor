@@ -23,7 +23,7 @@
 
 namespace csci3081 {
 
-Application::Application() : blank(10,10), lowFilter(0.25*255) {
+Application::Application() : blank(10,10), lowFilter(0.25*255), highFilter(0.75*255) {
 
   glfwInit();
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -124,7 +124,10 @@ void Application::addFilters() {
   });
 
   filterPanel->addTextButton("High", [this]() {
-    // Calculate a high threshold
+    // Calculate a high threshold 
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    track->setFilter(this->highFilter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Greyscale", [this]() {
@@ -140,10 +143,29 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Chroma", [this]() {
     // Green screen effect
+    std::string code =
+    "float greenThreshold = 0.6;\n"
+    "if (trackColor.g > greenThreshold && trackColor.r < greenThreshold && trackColor.b < greenThreshold) {\n"
+    "  trackColor.a = 0.0;\n"
+    "}\n";
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Circle", [this]() {
     // Set the transparency the the trackColor to 0 if it is outside of the circle
+    std::string code =
+    "float dist = distance(pos, vec2(0.5,0.5));\n"
+    "if (dist > 0.5) {\n"
+    "  trackColor.a = 0.0;\n"
+    "}\n";
+
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Disolve", [this]() {
