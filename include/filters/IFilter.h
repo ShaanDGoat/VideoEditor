@@ -21,6 +21,11 @@ class IFilter {
 public:
     virtual ~IFilter() {}
 
+<<<<<<< HEAD
+=======
+    virtual std::string GetGPUCode() const { return ""; }
+
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
     /**
      * @brief Apply the filter to an image
      *
@@ -30,7 +35,30 @@ public:
      * @param original The input image (not modified)
      * @param filtered The output image (will be modified)
      */
+<<<<<<< HEAD
     virtual void Apply(const Image& original, Image& filtered) = 0;
+=======
+    virtual void Apply(const Image& original, Image& filtered) const = 0;
+};
+
+class NoFilter : public IFilter {
+public:
+    static NoFilter& instance() {
+        static NoFilter none;
+        return none;
+    }
+    void Apply(const Image& original, Image& filtered) const {}
+};
+
+class GpuOnlyFilter : public IFilter {
+public:
+    GpuOnlyFilter(const std::string& code) : code(code) {}
+    std::string GetGPUCode() const { return code; }
+    void Apply(const Image& original, Image& filtered) const {}
+
+private:
+    std::string code;
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 };
 
 } // namespace csci3081

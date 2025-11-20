@@ -85,6 +85,7 @@ double Timeline::getTotalDuration() const {
 Image* Timeline::renderFrameAt(double time, int width, int height) const {
   // Create blank image (dark gray background to show transparency better)
   Image* result = new Image(width, height);
+  Image composite(width, height);
 
   // Fill with dark gray (makes transparent areas visible against black UI)
   for (int y = 0; y < height; y++) {
@@ -120,8 +121,11 @@ Image* Timeline::renderFrameAt(double time, int width, int height) const {
     //(*result) = layerImage;
     //return result;
 
+    Image filtered = layerImage;
+    track->getFilter().Apply(layerImage, filtered);
+
     // Composite this layer onto the result
-    compositeImages(*result, layerImage);
+    compositeImages(*result, filtered);
   }
 
   return result;
