@@ -10,7 +10,11 @@ namespace csci3081 {
  */
 class SimpleFilter : public IFilter {
 public:
+<<<<<<< HEAD
   virtual void Apply(const Image& original, Image& filtered) final {
+=======
+  virtual void Apply(const Image& original, Image& filtered) const final {
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
     filtered = original;
     for (int x = 0; x < original.getWidth(); ++x) {
       for (int y = 0; y < original.getHeight(); ++y) {
@@ -22,7 +26,11 @@ public:
   }
 
 protected:
+<<<<<<< HEAD
   virtual Color applyAtPixel(const Color& color) = 0;
+=======
+  virtual Color applyAtPixel(const Color& color) const = 0;
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 };
 
 } // namespace csci3081

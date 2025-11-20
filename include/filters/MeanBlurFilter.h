@@ -7,7 +7,11 @@ namespace csci3081 {
 
 class MeanBlurFilter : public IFilter {
 public:
+<<<<<<< HEAD
   virtual void Apply(const Image& original, Image& filtered) override {
+=======
+  virtual void Apply(const Image& original, Image& filtered) const override {
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
     filtered = original;
     for (int x = 0; x < original.getWidth(); ++x) {
       for (int y = 0; y < original.getHeight(); ++y) {

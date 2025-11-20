@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 #TeamMembers: Shaan Sidhu, Grant Howatt, Adil Arya, Nithin Monni
 
+=======
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 # VideoEditor - Multi-Track Video Editing Application
 
 A C++ video editing application with timeline-based composition, multiple tracks, filters, captions, and export capabilities built using modern design patterns.

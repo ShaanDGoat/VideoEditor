@@ -14,6 +14,11 @@
 #include "timeline/Timeline.h"
 #include <chrono>
 #include <vector>
+<<<<<<< HEAD
+=======
+#include "filters/ThresholdFilter.h"
+#include "filters/RedFilter.h"
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 
 namespace csci3081 {
 
@@ -28,6 +33,10 @@ public:
   void onMouseClick(int button, int action, int mods);
 
   void addFilters();
+<<<<<<< HEAD
+=======
+  void updateFilters();
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 
 private:
   Window *window;
@@ -35,7 +44,10 @@ private:
   std::vector<Glyph *> labels;
   IAssetFactory *assetFactory;
   std::vector<Texture*> trackTextures;
+<<<<<<< HEAD
   std::vector<std::string> trackFilters;
+=======
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
   Glyph* video;
   Image blank;
   TrackShader* trackShader;
@@ -80,6 +92,13 @@ private:
   std::chrono::steady_clock::time_point startPlayTime;
   int64_t current_pts = 0;
   double frame_rate = 30.0; // Default frame rate
+<<<<<<< HEAD
+=======
+
+  // Filters
+  ThresholdFilter lowFilter;
+  RedFilter redFilter;
+>>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 };
 
 } // namespace csci3081
