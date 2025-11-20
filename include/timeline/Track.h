@@ -6,10 +6,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
-<<<<<<< HEAD
-=======
 #include "filters/IFilter.h"
->>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 
 namespace csci3081 {
 

@@ -2,10 +2,7 @@
 #define THRESHOLDFILTER_H_
 
 #include "filters/SimpleFilter.h"
-<<<<<<< HEAD
-=======
 #include <iostream>
->>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
 
 namespace csci3081 {
 
@@ -16,15 +13,6 @@ public:
   int getThreshold() const { return thresholdValue; }
   void setThreshold(int threshold) { thresholdValue = threshold; }
 
-<<<<<<< HEAD
-protected:
-  virtual Color applyAtPixel(const Color& color) override {
-    int luminance = color.getLuminance();
-    if (luminance < thresholdValue) {
-      return Color(0, 0, 0, 255);
-    } else {
-      return Color(255, 255, 255, 255);
-=======
   std::string GetGPUCode() const { 
     float val = 1.0 * thresholdValue / 255.0;
     
@@ -43,7 +31,6 @@ protected:
       return Color(0, 0, 0, 0);
     } else {
       return color;
->>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
     }
   }
 

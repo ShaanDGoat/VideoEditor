@@ -27,10 +27,6 @@ Makefile
 *DE.md
 
 # macOS
-<<<<<<< HEAD
-.DS_Store
-=======
 .DS_Store
 
 *.mp4
->>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
