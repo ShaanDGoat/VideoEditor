@@ -85,6 +85,7 @@ private:
 
   // Filters
   ThresholdFilter lowFilter;
+  ThresholdFilter highFilter;
   RedFilter redFilter;
 };
 
