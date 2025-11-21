@@ -6,6 +6,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include "filters/IFilter.h"
 
 namespace csci3081 {
 
@@ -126,11 +127,24 @@ public:
    */
   double getTotalDuration() const;
 
+  void setFilter(const IFilter& filter) {
+    this->filter = &filter;
+  }
+
+  const IFilter& getFilter() const {
+    if (filter) {
+      return *filter;
+    }
+    static NoFilter none;
+    return none;
+  }
+
 private:
   std::string name;
   Color color;
   bool visible;
   std::vector<TimelineEntry> entries;
+  const IFilter* filter = nullptr;
 
   /**
    * @brief Check if an entry would overlap with existing entries

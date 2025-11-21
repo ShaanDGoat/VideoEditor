@@ -7,7 +7,7 @@ namespace csci3081 {
 
 class GreyscaleFilter : public SimpleFilter {
 protected:
-  virtual Color applyAtPixel(const Color& color) override {
+  virtual Color applyAtPixel(const Color& color) const override {
     int luminance = color.getLuminance();
     return Color(luminance, luminance, luminance, color.alpha());
   }

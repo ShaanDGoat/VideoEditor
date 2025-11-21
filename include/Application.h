@@ -16,6 +16,8 @@
 #include "ui/ThemeManager.h"
 #include <chrono>
 #include <vector>
+#include "filters/ThresholdFilter.h"
+#include "filters/RedFilter.h"
 
 namespace csci3081 {
 
@@ -31,7 +33,7 @@ public:
   void onThemeChanged(const Theme &newTheme) override;
 
   void addFilters();
-  void rebuildUI();
+  void updateFilters();
 
 private:
   Window *window;
@@ -42,6 +44,7 @@ private:
   std::vector<Texture *> trackTextures;
   std::vector<std::string> trackFilters;
   Glyph *video;
+  Glyph* video;
   Image blank;
   TrackShader *trackShader;
 
@@ -85,6 +88,11 @@ private:
   std::chrono::steady_clock::time_point startPlayTime;
   int64_t current_pts = 0;
   double frame_rate = 30.0; // Default frame rate
+
+  // Filters
+  ThresholdFilter lowFilter;
+  ThresholdFilter highFilter;
+  RedFilter redFilter;
 };
 
 } // namespace csci3081

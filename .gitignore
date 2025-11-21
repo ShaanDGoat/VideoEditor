@@ -31,3 +31,5 @@ Makefile
 
 # formatter
 .clang-format
+
+*.mp4
