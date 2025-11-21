@@ -1,23 +1,25 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
+#include "assets/IAssetFactory.h"
+#include "export/ExportFacade.h"
+#include "graphics/Window.h"
+#include "timeline/Timeline.h"
 #include "ui/Button.h"
 #include "ui/ButtonPanel.h"
-#include "assets/IAssetFactory.h"
-#include "graphics/Window.h"
-#include "video_reader.hpp"
-#include "export/ExportFacade.h"
+#include "ui/TrackVisualization.h"
+#include "ui/export/ExportMenuController.h"
 #include "ui/export/ExportMenuModel.h"
 #include "ui/export/ExportMenuView.h"
-#include "ui/export/ExportMenuController.h"
-#include "ui/TrackVisualization.h"
-#include "timeline/Timeline.h"
+#include "video_reader.hpp"
+#include "ui/Theme.h"
+#include "ui/ThemeManager.h"
 #include <chrono>
 #include <vector>
 
 namespace csci3081 {
 
-class Application : public IWindowObserver {
+class Application : public IWindowObserver, public IThemeObserver {
 public:
   Application();
   ~Application();
@@ -26,51 +28,54 @@ public:
   void onResize(float width, float height) {}
   void onMouseMove(float x, float y);
   void onMouseClick(int button, int action, int mods);
+  void onThemeChanged(const Theme &newTheme) override;
 
   void addFilters();
+  void rebuildUI();
 
 private:
   Window *window;
+  ThemeManager *themeManager;
   std::vector<Button *> buttons;
   std::vector<Glyph *> labels;
   IAssetFactory *assetFactory;
-  std::vector<Texture*> trackTextures;
+  std::vector<Texture *> trackTextures;
   std::vector<std::string> trackFilters;
-  Glyph* video;
+  Glyph *video;
   Image blank;
-  TrackShader* trackShader;
+  TrackShader *trackShader;
 
   // Assets loaded from command line
-  std::vector<IAsset*> assets;
+  std::vector<IAsset *> assets;
 
   // Selection state
-  int assetSelected = -1;      // Index of selected asset (-1 = none)
-  int trackSelected = 0;       // Index of selected track
-  int entrySelected = -1;      // Index of selected entry in track (-1 = none)
+  int assetSelected = -1; // Index of selected asset (-1 = none)
+  int trackSelected = 0;  // Index of selected track
+  int entrySelected = -1; // Index of selected entry in track (-1 = none)
 
   // Drag state for moving timeline entries
   bool isDraggingEntry = false;
-  double dragStartTime = 0.0;  // Original start time of entry being dragged
-  double dragStartX = 0.0;     // Mouse X position when drag started
+  double dragStartTime = 0.0; // Original start time of entry being dragged
+  double dragStartX = 0.0;    // Mouse X position when drag started
 
   // Resize state for adjusting entry duration
   bool isResizingEntry = false;
-  double resizeStartDuration = 0.0;  // Original duration of entry being resized
+  double resizeStartDuration = 0.0; // Original duration of entry being resized
 
   // Timeline system
-  Timeline* timeline;
+  Timeline *timeline;
 
   // New UI components
-  ButtonPanel* assetActionsPanel;
-  ButtonPanel* trackActionsPanel;
-  ButtonPanel* filterPanel;
-  TrackVisualization* trackVisualization;
+  ButtonPanel *assetActionsPanel;
+  ButtonPanel *trackActionsPanel;
+  ButtonPanel *filterPanel;
+  TrackVisualization *trackVisualization;
 
   // Export menu (MVC pattern)
-  ExportFacade* exportFacade;
-  ExportMenuModel* exportMenuModel;
-  ExportMenuView* exportMenuView;
-  ExportMenuController* exportMenuController;
+  ExportFacade *exportFacade;
+  ExportMenuModel *exportMenuModel;
+  ExportMenuView *exportMenuView;
+  ExportMenuController *exportMenuController;
 
   // Video playback members
   VideoReaderState video_state;

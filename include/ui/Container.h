@@ -25,7 +25,7 @@ public:
    * @param h Height (normalized 0-1)
    * @param backgroundColor Background color
    */
-  Container(float x, float y, float w, float h, const Color& backgroundColor);
+  Container(float x, float y, float w, float h, const Color &backgroundColor);
 
   /**
    * @brief Create a container with an image background
@@ -35,7 +35,7 @@ public:
    * @param h Height (normalized 0-1)
    * @param backgroundImage Background image
    */
-  Container(float x, float y, float w, float h, const Image& backgroundImage);
+  Container(float x, float y, float w, float h, const Image &backgroundImage);
 
   virtual ~Container();
 
@@ -43,7 +43,7 @@ public:
    * @brief Add a child glyph to the container
    * @param child Pointer to glyph to add (Container takes ownership)
    */
-  void addChild(Glyph* child);
+  void addChild(Glyph *child);
 
   /**
    * @brief Remove all children from the container
@@ -63,9 +63,12 @@ public:
   float getWidth() const { return w; }
   float getHeight() const { return h; }
 
+  // Change the color of the container's background
+  void setBackgroundColor(const Color &newColor);
+
 protected:
-  std::vector<Glyph*> children;
-  ColorRect* colorRect;
+  std::vector<Glyph *> children;
+  ColorRect *colorRect;
   bool ownsColorRect;
 };
 
