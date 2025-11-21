@@ -132,6 +132,13 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Greyscale", [this]() {
     // Greyscale the image
+    std::string code =
+    "float grey = (trackColor.r + trackColor.g + trackColor.b) / 3.0;\n"
+    "trackColor = vec4(grey, grey, grey, trackColor.a);\n";
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Red", [this]() {
