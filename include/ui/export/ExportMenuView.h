@@ -36,7 +36,7 @@ public:
    * @param h Height (normalized 0-1)
    * @param model The model to display
    */
-  ExportMenuView(float x, float y, float w, float h, ExportMenuModel* model);
+  ExportMenuView(float x, float y, float w, float h, ExportMenuModel *model);
 
   ~ExportMenuView();
 
@@ -44,7 +44,7 @@ public:
    * @brief Set the controller for this view
    * @param controller The controller to use
    */
-  void setController(ExportMenuController* controller) {
+  void setController(ExportMenuController *controller) {
     this->controller = controller;
   }
 
@@ -64,19 +64,22 @@ public:
    * @param y Y coordinate (normalized)
    * @return Pointer to button containing point, or nullptr
    */
-  Button* getButtonAt(float x, float y) const;
+  Button *getButtonAt(float x, float y) const;
 
   /**
    * @brief Get all buttons in the view
    * @return Vector of button pointers
    */
-  const std::vector<Button*>& getButtons() const { return buttons; }
+  const std::vector<Button *> &getButtons() const { return buttons; }
+
+  // Get the container of the export menu to change its color
+  Container *getContainer() { return container; }
 
 private:
-  ExportMenuModel* model;
-  ExportMenuController* controller;
-  Container* container;
-  std::vector<Button*> buttons;
+  ExportMenuModel *model;
+  ExportMenuController *controller;
+  Container *container;
+  std::vector<Button *> buttons;
 
   float x, y, w, h;
 

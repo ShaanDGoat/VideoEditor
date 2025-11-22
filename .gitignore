@@ -29,4 +29,7 @@ Makefile
 # macOS
 .DS_Store
 
+# formatter
+.clang-format
+
 *.mp4

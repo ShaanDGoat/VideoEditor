@@ -11,6 +11,7 @@
 #include "graphics/ShaderProgram.h"
 #include "ui/Button.h"
 #include "ui/IconButton.h"
+#include "ui/ThemeManager.h"
 
 #include <fstream>
 #include <iostream>
@@ -34,6 +35,9 @@ Application::Application() : blank(10,10), lowFilter(0.25*255), highFilter(0.75*
   window = new Window();
   window->addObserver(*this);
 
+  themeManager = new ThemeManager();
+  themeManager->addObserver(this);
+
   // Initialize new components
   timeline = nullptr;
   assetActionsPanel = nullptr;
@@ -47,7 +51,7 @@ Application::Application() : blank(10,10), lowFilter(0.25*255), highFilter(0.75*
 
   for (int y = 0; y < blank.getHeight(); y++) {
     for (int x = 0; x < blank.getWidth(); x++) {
-      //blank.setPixel(x, y, Color(32, 32, 32, 255));
+      // blank.setPixel(x, y, Color(32, 32, 32, 255));
       blank.setPixel(x, y, Color(255, 255, 255, 0));
     }
   }
@@ -55,7 +59,7 @@ Application::Application() : blank(10,10), lowFilter(0.25*255), highFilter(0.75*
 
 Application::~Application() {
   // Delete assets
-  for (IAsset* asset : assets) {
+  for (IAsset *asset : assets) {
     delete asset;
   }
 
@@ -69,6 +73,7 @@ Application::~Application() {
   delete assetActionsPanel;
   delete trackActionsPanel;
   delete window;
+  delete themeManager;
   glfwTerminate();
 }
 
@@ -77,11 +82,14 @@ void Application::addFilters() {
   // The following filters are run on the GPU to make them lightning fast.
   // Remember that on the GPU calculations are done on a per pixel basis.
   // Here are some variables that are available for you to use:
-  // 
-  // * time - a floating point value between 0 and 1 that represents the current time on a track. (See gradient filter)
+  //
+  // * time - a floating point value between 0 and 1 that represents the current
+  // time on a track. (See gradient filter)
   // * pos - the x,y position on the screen (See gradient filter)
-  // * aggregateColor - the color (RGBA) that has been aggregated from all previous tracks (See Bright filter)
-  // * trackColor -  the color (RGBA) of the current track texture (See Low threshold filter)
+  // * aggregateColor - the color (RGBA) that has been aggregated from all
+  // previous tracks (See Bright filter)
+  // * trackColor -  the color (RGBA) of the current track texture (See Low
+  // threshold filter)
 
   
 
@@ -93,7 +101,6 @@ void Application::addFilters() {
   });
 
   filterPanel->addTextButton("Bright", [this]() {
-    // Calculate brighten the entire image
     std::string code =
     "aggregateColor *= vec4(2.0, 2.0, 2.0, 1);\n"
     "trackColor *= vec4(2.0, 2.0, 2.0, 1);\n";
@@ -114,7 +121,6 @@ void Application::addFilters() {
     track->setFilter(filter);
     this->updateFilters();
   });
-
 
   filterPanel->addTextButton("Low", [this]() {
     // Calculate a low threshold
@@ -240,7 +246,8 @@ int Application::run(int argc, char *argv[]) {
   trackSelected = timeline->addTrack("Video Layer 1");
   this->trackTextures.push_back(new Texture(blank));
 
-  std::cout << "Timeline created with " << timeline->getTrackCount() << " track(s)" << std::endl;
+  std::cout << "Timeline created with " << timeline->getTrackCount()
+            << " track(s)" << std::endl;
 
   // --------------------------------------------------------------------
   // Initialize selection state
@@ -253,86 +260,88 @@ int Application::run(int argc, char *argv[]) {
   // -------------------------------------
 
   // Layout constants for new design
-  const float TITLE_HEIGHT = 0.035f;        // Title space at top
-  const float ASSET_AREA_WIDTH = 0.12f;    // Left side for assets (35%)
+  const float TITLE_HEIGHT = 0.035f;         // Title space at top
+  const float ASSET_AREA_WIDTH = 0.12f;      // Left side for assets (35%)
   const float ASSET_THUMBNAIL_HEIGHT = 0.5f; // Height for thumbnails
-  const float ASSET_ACTIONS_HEIGHT = 0.06f;   // Height for asset action buttons
-  const float VIEWPORT_X = 0.35f;          // Viewport starts at 35%
-  const float VIEWPORT_WIDTH = 0.57;      // Viewport width (50%)
-  const float VIEWPORT_HEIGHT = 0.57;     // Viewport height (50%)
-  const float EXPORT_MENU_WIDTH = 0.08f;   // Right side export menu (15%)
-  const float EXPORT_MENU_X = 0.92f;       // Export menu X position
-  const float TRACK_ACTIONS_WIDTH = 0.08f; // Left fuschia section (10%)
-  const float TRACKS_Y = 0.62f;            // Tracks start at 62%
-  const float TRACKS_HEIGHT = 0.38f;       // Tracks section height
+  const float ASSET_ACTIONS_HEIGHT = 0.06f;  // Height for asset action buttons
+  const float VIEWPORT_X = 0.35f;            // Viewport starts at 35%
+  const float VIEWPORT_WIDTH = 0.57;         // Viewport width (50%)
+  const float VIEWPORT_HEIGHT = 0.57;        // Viewport height (50%)
+  const float EXPORT_MENU_WIDTH = 0.08f;     // Right side export menu (15%)
+  const float EXPORT_MENU_X = 0.92f;         // Export menu X position
+  const float TRACK_ACTIONS_WIDTH = 0.08f;   // Left fuschia section (10%)
+  const float TRACKS_Y = 0.62f;              // Tracks start at 62%
+  const float TRACKS_HEIGHT = 0.38f;         // Tracks section height
 
   // Create UI labels at top of each section
-  Text assetsLabel("Assets", Color(255, 255, 255, 255), 40);
-  Image* assetsImage = assetsLabel.renderToImage();
+  Text assetsLabel("Assets", themeManager->getColor(ColorRole::TEXT_PRIMARY),
+                   40);
+  Image *assetsImage = assetsLabel.renderToImage();
   labels.push_back(new Glyph(0.02, 0.0, 0.09, TITLE_HEIGHT, *assetsImage));
   delete assetsImage;
 
-  Text viewportLabel("Viewport", Color(255, 255, 255, 255), 40);
-  Image* viewportImage = viewportLabel.renderToImage();
-  labels.push_back(new Glyph(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
+  Text viewportLabel("Viewport",
+                     themeManager->getColor(ColorRole::TEXT_PRIMARY), 40);
+  Image *viewportImage = viewportLabel.renderToImage();
+  labels.push_back(
+      new Glyph(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
   delete viewportImage;
 
-  Text exportLabel("Export", Color(255, 255, 255, 255), 40);
-  Image* exportImage = exportLabel.renderToImage();
-  labels.push_back(new Glyph(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
+  Text exportLabel("Export", themeManager->getColor(ColorRole::TEXT_PRIMARY),
+                   40);
+  Image *exportImage = exportLabel.renderToImage();
+  labels.push_back(
+      new Glyph(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
   delete exportImage;
 
-  Text tracksLabel("Tracks", Color(255, 255, 255, 255), 40);
-  Image* tracksImage = tracksLabel.renderToImage();
-  labels.push_back(new Glyph(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1, 0.05, *tracksImage));
+  Text tracksLabel("Tracks", themeManager->getColor(ColorRole::TEXT_PRIMARY),
+                   40);
+  Image *tracksImage = tracksLabel.renderToImage();
+  labels.push_back(
+      new Glyph(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1, 0.05, *tracksImage));
   delete tracksImage;
 
   // Create thumbnail buttons in ASSET AREA (blue section)
   for (int i = 0; i < assets.size(); i++) {
-    float buttonX = 0.02 + 0.11 * (i % 3);  // 3 columns
-    float buttonY = TITLE_HEIGHT + 0.01 + 0.11 * (i / 3);  // Multiple rows
+    float buttonX = 0.02 + 0.11 * (i % 3);                // 3 columns
+    float buttonY = TITLE_HEIGHT + 0.01 + 0.11 * (i / 3); // Multiple rows
 
     // Determine badge icon based on asset type
     std::string badgeIconPath;
     switch (assets[i]->getAssetType()) {
-      case AssetType::VIDEO:
-        badgeIconPath = "assets/icons/movie.png";
-        break;
-      case AssetType::IMAGE:
-        badgeIconPath = "assets/icons/image.png";
-        break;
-      case AssetType::TEXT:
-        badgeIconPath = "assets/icons/text_fields_alt.png";
-        break;
-      default:
-        badgeIconPath = ""; // No badge for default assets
-        break;
+    case AssetType::VIDEO:
+      badgeIconPath = "assets/icons/movie.png";
+      break;
+    case AssetType::IMAGE:
+      badgeIconPath = "assets/icons/image.png";
+      break;
+    case AssetType::TEXT:
+      badgeIconPath = "assets/icons/text_fields_alt.png";
+      break;
+    default:
+      badgeIconPath = ""; // No badge for default assets
+      break;
     }
 
     // Create IconButton with badge
     IconButton *button = new IconButton(
-        buttonX, buttonY, 0.1, 0.1,
-        assets[i]->getThumbnail(),
+        buttonX, buttonY, 0.1, 0.1, assets[i]->getThumbnail(),
         [this, i]() {
           this->assetSelected = i;
           this->is_playing = false;
           std::cout << "Selected asset " << i << std::endl;
         },
-        badgeIconPath,
-        0.025f);
+        badgeIconPath, 0.025f);
 
     buttons.push_back(button);
   }
 
-  // Create ASSET ACTIONS panel (yellow section) - now HORIZONTAL for side-by-side buttons
+  // Create ASSET ACTIONS panel (yellow section) - now HORIZONTAL for
+  // side-by-side buttons
   assetActionsPanel = new ButtonPanel(
-    0.0f,
-    TITLE_HEIGHT + ASSET_THUMBNAIL_HEIGHT,
-    ASSET_AREA_WIDTH,
-    ASSET_ACTIONS_HEIGHT,
-    Color(80, 80, 80, 255),  // Dark gray background
-    ButtonPanel::LayoutDirection::HORIZONTAL
-  );
+      0.0f, TITLE_HEIGHT + ASSET_THUMBNAIL_HEIGHT, ASSET_AREA_WIDTH,
+      ASSET_ACTIONS_HEIGHT, themeManager->getColor(ColorRole::PANEL_BACKGROUND),
+      ButtonPanel::LayoutDirection::HORIZONTAL);
 
   // Calculate explicit button width for 2 buttons side-by-side
   // Width = (total_width - 2*padding - spacing) / 2
@@ -340,7 +349,7 @@ int Application::run(int argc, char *argv[]) {
   float spacing = 0.005f;
   float buttonWidth = (ASSET_AREA_WIDTH - 2 * padding - spacing) / 2.0f;
 
-  assetActionsPanel->setButtonSize(buttonWidth, ASSET_ACTIONS_HEIGHT*0.7);
+  assetActionsPanel->setButtonSize(buttonWidth, ASSET_ACTIONS_HEIGHT * 0.7);
   assetActionsPanel->setButtonSpacing(spacing);
 
   // Add action buttons for assets - with color-coded text
@@ -358,11 +367,11 @@ int Application::run(int argc, char *argv[]) {
     }
 
     // Get selected asset
-    IAsset* asset = assets[assetSelected];
+    IAsset *asset = assets[assetSelected];
 
     // Get the selected track to calculate start time
-    Track* track = timeline->getTrack(trackSelected);
-    double startTime = track->getTotalDuration();  // Add at end of this track
+    Track *track = timeline->getTrack(trackSelected);
+    double startTime = track->getTotalDuration(); // Add at end of this track
 
     // Get duration from asset
     double duration = asset->getDuration();
@@ -374,8 +383,9 @@ int Application::run(int argc, char *argv[]) {
     bool success = timeline->addEntryToTrack(trackSelected, entry);
 
     if (success) {
-      std::cout << "Added asset " << assetSelected << " to track " << trackSelected
-                << " at time " << startTime << "s (duration: " << duration << "s)" << std::endl;
+      std::cout << "Added asset " << assetSelected << " to track "
+                << trackSelected << " at time " << startTime
+                << "s (duration: " << duration << "s)" << std::endl;
     } else {
       std::cerr << "Failed to add asset to track (may overlap)" << std::endl;
     }
@@ -394,7 +404,7 @@ int Application::run(int argc, char *argv[]) {
       return;
     }
 
-    Track* track = timeline->getTrack(trackSelected);
+    Track *track = timeline->getTrack(trackSelected);
     if (entrySelected >= track->getEntryCount()) {
       std::cerr << "Invalid entry index" << std::endl;
       return;
@@ -402,56 +412,53 @@ int Application::run(int argc, char *argv[]) {
 
     bool success = track->removeEntry(entrySelected);
     if (success) {
-      std::cout << "Removed entry " << entrySelected << " from track " << trackSelected << std::endl;
-      entrySelected = -1;  // Clear selection
+      std::cout << "Removed entry " << entrySelected << " from track "
+                << trackSelected << std::endl;
+      entrySelected = -1; // Clear selection
     } else {
       std::cerr << "Failed to remove entry" << std::endl;
     }
   });
 
   filterPanel = new ButtonPanel(
-    VIEWPORT_X,
-    TITLE_HEIGHT + VIEWPORT_HEIGHT,
-    VIEWPORT_WIDTH,
-    ASSET_ACTIONS_HEIGHT,
-    Color(80, 80, 80, 255),  // Dark gray background
-    ButtonPanel::LayoutDirection::HORIZONTAL
-  );
+      VIEWPORT_X, TITLE_HEIGHT + VIEWPORT_HEIGHT, VIEWPORT_WIDTH,
+      ASSET_ACTIONS_HEIGHT, themeManager->getColor(ColorRole::PANEL_BACKGROUND),
+      ButtonPanel::LayoutDirection::HORIZONTAL);
 
-  filterPanel->setButtonSize(buttonWidth/1.2, ASSET_ACTIONS_HEIGHT*0.7);
+  filterPanel->setButtonSize(buttonWidth / 1.2, ASSET_ACTIONS_HEIGHT * 0.7);
   filterPanel->setButtonSpacing(spacing);
 
   addFilters();
 
   // Create play button (centered below viewport)
-  Button *play = new Button(
-      VIEWPORT_X + VIEWPORT_WIDTH/2 - 0.025f,  // Centered
-      TITLE_HEIGHT + VIEWPORT_HEIGHT - 0.12f,   // Bottom of viewport
-      0.05, 0.1,
-      Image("assets/images/play.png"), [this]() {
-        this->is_playing = !this->is_playing;
-        if (this->is_playing) {
-          startPlayTime = std::chrono::steady_clock::now();
-        }
-      });
+  Button *play =
+      new Button(VIEWPORT_X + VIEWPORT_WIDTH / 2 - 0.025f, // Centered
+                 TITLE_HEIGHT + VIEWPORT_HEIGHT - 0.12f,   // Bottom of viewport
+                 0.05, 0.1, Image("assets/images/play.png"), [this]() {
+                   this->is_playing = !this->is_playing;
+                   if (this->is_playing) {
+                     startPlayTime = std::chrono::steady_clock::now();
+                   }
+                 });
   play->setBorder(false);
 
   buttons.push_back(play);
 
   // Create TRACK ACTIONS panel (fuschia section)
-  trackActionsPanel = new ButtonPanel(
-    0.0f,
-    TRACKS_Y + 0.05f,  // Leave room for Tracks label
-    TRACK_ACTIONS_WIDTH,
-    TRACKS_HEIGHT - 0.05f,
-    Color(80, 80, 80, 255),
-    //Color(100, 0, 100, 255),  // Darker magenta background
-    ButtonPanel::LayoutDirection::VERTICAL
-  );
+  trackActionsPanel =
+      new ButtonPanel(0.0f,
+                      TRACKS_Y + 0.05f, // Leave room for Tracks label
+                      TRACK_ACTIONS_WIDTH, TRACKS_HEIGHT - 0.05f,
+                      themeManager->getColor(ColorRole::PANEL_BACKGROUND),
+                      ButtonPanel::LayoutDirection::VERTICAL);
 
   // Make buttons have spacing and reasonable size
   trackActionsPanel->setButtonSpacing(0.01f);
   trackActionsPanel->setButtonSize(-1, 0.04f);
+
+  // add theme toggle button to action panel
+  trackActionsPanel->addTextButton("Toggle Theme",
+                                   [this]() { themeManager->toggleTheme(); });
 
   // Add action buttons for tracks with symbols
   trackActionsPanel->addTextButton("+ New Track", [this]() {
@@ -462,10 +469,10 @@ int Application::run(int argc, char *argv[]) {
 
     // Switch to the new track
     trackSelected = trackIndex;
-    entrySelected = -1;  // Clear entry selection
+    entrySelected = -1; // Clear entry selection
 
-    std::cout << "Created track " << trackIndex
-              << ", now using track " << trackSelected << std::endl;
+    std::cout << "Created track " << trackIndex << ", now using track "
+              << trackSelected << std::endl;
 
     this->trackTextures.push_back(new Texture(blank));
     this->video->setTextures(trackTextures);
@@ -478,7 +485,7 @@ int Application::run(int argc, char *argv[]) {
     // Clear all tracks and create a new one
     timeline->clearTracks();
     trackSelected = timeline->addTrack("Video Layer 1");
-    entrySelected = -1;  // Clear entry selection
+    entrySelected = -1; // Clear entry selection
 
     std::cout << "Cleared all tracks, created new track 0" << std::endl;
 
@@ -500,10 +507,10 @@ int Application::run(int argc, char *argv[]) {
     if (trackSelected > 0) {
       trackSelected--;
     } else {
-      trackSelected = timeline->getTrackCount() - 1;  // Wrap to last track
+      trackSelected = timeline->getTrackCount() - 1; // Wrap to last track
     }
 
-    entrySelected = -1;  // Clear entry selection when switching tracks
+    entrySelected = -1; // Clear entry selection when switching tracks
     std::cout << "Selected track " << trackSelected << std::endl;
   });
 
@@ -519,28 +526,21 @@ int Application::run(int argc, char *argv[]) {
     if (trackSelected < timeline->getTrackCount() - 1) {
       trackSelected++;
     } else {
-      trackSelected = 0;  // Wrap to first track
+      trackSelected = 0; // Wrap to first track
     }
 
-    entrySelected = -1;  // Clear entry selection when switching tracks
+    entrySelected = -1; // Clear entry selection when switching tracks
     std::cout << "Selected track " << trackSelected << std::endl;
   });
 
   // Create EXPORT MENU (MVC pattern on right side)
   exportFacade = new ExportFacade();
   exportMenuModel = new ExportMenuModel();
-  exportMenuView = new ExportMenuView(
-    EXPORT_MENU_X,
-    TITLE_HEIGHT,
-    EXPORT_MENU_WIDTH,
-    VIEWPORT_HEIGHT,
-    exportMenuModel
-  );
-  exportMenuController = new ExportMenuController(
-    exportMenuModel,
-    exportMenuView,
-    exportFacade
-  );
+  exportMenuView =
+      new ExportMenuView(EXPORT_MENU_X, TITLE_HEIGHT, EXPORT_MENU_WIDTH,
+                         VIEWPORT_HEIGHT, exportMenuModel);
+  exportMenuController =
+      new ExportMenuController(exportMenuModel, exportMenuView, exportFacade);
   exportMenuView->setController(exportMenuController);
 
   // Set initial asset for export
@@ -557,14 +557,14 @@ int Application::run(int argc, char *argv[]) {
 
   // Create video frame (viewport - red section)
   const Image &image = assets[0]->getFrame();
-  //Texture videoTexture(image);
+  // Texture videoTexture(image);
   trackShader = new TrackShader();
   updateFilters();
   video = new Glyph(VIEWPORT_X, TITLE_HEIGHT, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, trackShader);
   video->setTextures(trackTextures);
-  //video.addTexture(videoTexture);
+  // video.addTexture(videoTexture);
 
-  //video.addTexture(imageTexture);
+  // video.addTexture(imageTexture);
 
   // Create the track panel background (dark gray, no asset overlay)
   /*ColorRect trackPanelBg(10, 10, Color(30, 30, 30, 255));
@@ -574,12 +574,8 @@ int Application::run(int argc, char *argv[]) {
 
   // Create track visualization
   trackVisualization = new TrackVisualization(
-    TRACK_ACTIONS_WIDTH,
-    TRACKS_Y + 0.05f,
-    1.0f - TRACK_ACTIONS_WIDTH,
-    TRACKS_HEIGHT - 0.05f,
-    timeline
-  );
+      TRACK_ACTIONS_WIDTH, TRACKS_Y + 0.05f, 1.0f - TRACK_ACTIONS_WIDTH,
+      TRACKS_HEIGHT - 0.05f, timeline);
 
   // Set the window drawing area
   glViewport(0, 0, image.getWidth(), image.getHeight());
@@ -622,14 +618,14 @@ int Application::run(int argc, char *argv[]) {
 
     if (timeline->getTrackCount() > 0 && timeline->getTotalDuration() > 0) {
       // Render timeline composite
-      //timeline_image = timeline->renderFrameAt(timeSinceStart,
-                                               //image.getWidth(),
-                                               //image.getHeight());
-      //current_image = timeline_image;
-      const std::vector<Track*>& tracks = timeline->getTracks();
+      // timeline_image = timeline->renderFrameAt(timeSinceStart,
+      // image.getWidth(),
+      // image.getHeight());
+      // current_image = timeline_image;
+      const std::vector<Track *> &tracks = timeline->getTracks();
 
       for (int i = 0; i < tracks.size(); i++) {
-        const Track* track = tracks[i];
+        const Track *track = tracks[i];
 
         if (!track->isVisible()) {
           trackTextures[i]->copyToGPU(blank);
@@ -637,27 +633,29 @@ int Application::run(int argc, char *argv[]) {
         }
 
         // Get the active entry at this time
-        const TimelineEntry* entry = track->getEntryAt(timeSinceStart);
+        const TimelineEntry *entry = track->getEntryAt(timeSinceStart);
         if (!entry) {
           // Uncomment for verbose debugging:
-          // std::cout << "Track " << i << " (" << track->getName() << ") has no entry at time " << time << "s" << std::endl;
+          // std::cout << "Track " << i << " (" << track->getName() << ") has no
+          // entry at time " << time << "s" << std::endl;
           trackTextures[i]->copyToGPU(blank);
           continue; // No entry active on this track at this time
         }
 
         // Uncomment for debugging:
-        // std::cout << "Rendering track " << i << " (" << track->getName() << ") at time " << time << "s" << std::endl;
+        // std::cout << "Rendering track " << i << " (" << track->getName() <<
+        // ") at time " << time << "s" << std::endl;
 
         // Get the frame from the entry
-        const Image& layerImage = entry->getFrameAt(timeSinceStart);
+        const Image &layerImage = entry->getFrameAt(timeSinceStart);
 
         //(*result) = layerImage;
-        //return result;
+        // return result;
 
         // Composite this layer onto the result
         trackTextures[i]->copyToGPU(layerImage);
       }
-      
+
     } else {
       // No timeline content, show selected asset
       if (assetSelected >= 0 && assetSelected < assets.size()) {
@@ -668,8 +666,8 @@ int Application::run(int argc, char *argv[]) {
       }
     }
 
-    //videoTexture.copyToGPU(*current_image);
-    //trackPanel.update(*current_image);
+    // videoTexture.copyToGPU(*current_image);
+    // trackPanel.update(*current_image);
 
     // Clean up timeline rendered image
     if (timeline_image) {
@@ -680,7 +678,9 @@ int Application::run(int argc, char *argv[]) {
     // Render Graphics - NEW LAYOUT
     // -------------------------------------
     {
-      glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+      Color bgColor = themeManager->getColor(ColorRole::WINDOW_BACKGROUND);
+      glClearColor(bgColor.red() / 255.0f, bgColor.green() / 255.0f,
+                   bgColor.blue() / 255.0f, bgColor.alpha() / 255.0f);
       glClear(GL_COLOR_BUFFER_BIT);
 
       // Draw viewport (red section)
@@ -701,11 +701,12 @@ int Application::run(int argc, char *argv[]) {
       }
 
       // Draw track panel background (green section)
-      //trackPanel.draw();
+      // trackPanel.draw();
 
       // Draw track visualization on top
       if (trackVisualization) {
-        trackVisualization->draw(trackSelected, entrySelected, timeline->getCurrentTime());
+        trackVisualization->draw(trackSelected, entrySelected,
+                                 timeline->getCurrentTime());
       }
 
       // Draw asset actions panel (yellow section)
@@ -744,9 +745,9 @@ int Application::run(int argc, char *argv[]) {
 void Application::onMouseMove(float x, float y) {
   // Handle entry resizing
   if (isResizingEntry && trackVisualization) {
-    Track* track = timeline->getTrack(trackSelected);
+    Track *track = timeline->getTrack(trackSelected);
     if (track && entrySelected >= 0 && entrySelected < track->getEntryCount()) {
-      const TimelineEntry& entry = track->getEntries()[entrySelected];
+      const TimelineEntry &entry = track->getEntries()[entrySelected];
 
       // Calculate new duration based on mouse position
       double clickTime = trackVisualization->getTimeAtPosition(x);
@@ -764,13 +765,14 @@ void Application::onMouseMove(float x, float y) {
   if (isDraggingEntry && trackVisualization) {
     // Calculate time offset based on mouse movement
     double deltaX = x - dragStartX;
-    double timeOffset = trackVisualization->getTimeAtPosition(x + 0.001f) -
-                        trackVisualization->getTimeAtPosition(dragStartX + 0.001f);
+    double timeOffset =
+        trackVisualization->getTimeAtPosition(x + 0.001f) -
+        trackVisualization->getTimeAtPosition(dragStartX + 0.001f);
 
     double newStartTime = dragStartTime + timeOffset;
 
     // Update entry position
-    Track* track = timeline->getTrack(trackSelected);
+    Track *track = timeline->getTrack(trackSelected);
     if (track && entrySelected >= 0 && entrySelected < track->getEntryCount()) {
       bool success = track->updateEntryStartTime(entrySelected, newStartTime);
       if (success) {
@@ -794,7 +796,7 @@ void Application::onMouseMove(float x, float y) {
 
   // Handle asset actions panel buttons
   if (assetActionsPanel) {
-    for (Button* btn : assetActionsPanel->getButtons()) {
+    for (Button *btn : assetActionsPanel->getButtons()) {
       if (btn->contains(x, y)) {
         btn->setHighlighted(true);
       } else {
@@ -803,9 +805,9 @@ void Application::onMouseMove(float x, float y) {
     }
   }
 
-    // Handle asset actions panel buttons
+  // Handle asset actions panel buttons
   if (filterPanel) {
-    for (Button* btn : filterPanel->getButtons()) {
+    for (Button *btn : filterPanel->getButtons()) {
       if (btn->contains(x, y)) {
         btn->setHighlighted(true);
       } else {
@@ -816,7 +818,7 @@ void Application::onMouseMove(float x, float y) {
 
   // Handle track actions panel buttons
   if (trackActionsPanel) {
-    for (Button* btn : trackActionsPanel->getButtons()) {
+    for (Button *btn : trackActionsPanel->getButtons()) {
       if (btn->contains(x, y)) {
         btn->setHighlighted(true);
       } else {
@@ -858,53 +860,60 @@ void Application::onMouseClick(int button, int action, int mods) {
     }
   }
 
-  // Handle track visualization clicks for track/entry selection, dragging, and resizing
+  // Handle track visualization clicks for track/entry selection, dragging, and
+  // resizing
   if (action == GLFW_PRESS && trackVisualization) {
     int clickedTrack, clickedEntry;
 
     // Check if clicking near right edge of entry (resize handle)
-    if (trackVisualization->isNearEntryRightEdge(x, y, clickedTrack, clickedEntry)) {
+    if (trackVisualization->isNearEntryRightEdge(x, y, clickedTrack,
+                                                 clickedEntry)) {
       trackSelected = clickedTrack;
       entrySelected = clickedEntry;
 
       // Start resizing this entry
-      Track* track = timeline->getTrack(trackSelected);
-      if (track && entrySelected >= 0 && entrySelected < track->getEntryCount()) {
-        const TimelineEntry& entry = track->getEntries()[entrySelected];
+      Track *track = timeline->getTrack(trackSelected);
+      if (track && entrySelected >= 0 &&
+          entrySelected < track->getEntryCount()) {
+        const TimelineEntry &entry = track->getEntries()[entrySelected];
         resizeStartDuration = entry.getDuration();
         isResizingEntry = true;
-        std::cout << "Started resizing entry " << clickedEntry << " on track " << clickedTrack << std::endl;
+        std::cout << "Started resizing entry " << clickedEntry << " on track "
+                  << clickedTrack << std::endl;
       }
-      return;  // Don't process other clicks
+      return; // Don't process other clicks
     }
 
     // Otherwise check if clicking on entry body (drag handle)
-    if (trackVisualization->getEntryAtPosition(x, y, clickedTrack, clickedEntry)) {
+    if (trackVisualization->getEntryAtPosition(x, y, clickedTrack,
+                                               clickedEntry)) {
       // Clicked on an entry
       trackSelected = clickedTrack;
       entrySelected = clickedEntry;
 
       // Start dragging this entry
-      Track* track = timeline->getTrack(trackSelected);
-      if (track && entrySelected >= 0 && entrySelected < track->getEntryCount()) {
-        const TimelineEntry& entry = track->getEntries()[entrySelected];
+      Track *track = timeline->getTrack(trackSelected);
+      if (track && entrySelected >= 0 &&
+          entrySelected < track->getEntryCount()) {
+        const TimelineEntry &entry = track->getEntries()[entrySelected];
         dragStartTime = entry.getStartTime();
         dragStartX = x;
         isDraggingEntry = true;
-        std::cout << "Started dragging entry " << clickedEntry << " on track " << clickedTrack << std::endl;
+        std::cout << "Started dragging entry " << clickedEntry << " on track "
+                  << clickedTrack << std::endl;
       }
-      return;  // Don't process other clicks
+      return; // Don't process other clicks
     }
 
     // Check if clicked on a track (but not on an entry)
     int clickedTrack2 = trackVisualization->getTrackAtPosition(x, y);
     if (clickedTrack2 >= 0) {
       trackSelected = clickedTrack2;
-      entrySelected = -1;  // Deselect entry
-      isDraggingEntry = false;  // Cancel any drag
-      isResizingEntry = false;  // Cancel any resize
+      entrySelected = -1;      // Deselect entry
+      isDraggingEntry = false; // Cancel any drag
+      isResizingEntry = false; // Cancel any resize
       std::cout << "Selected track " << clickedTrack2 << std::endl;
-      return;  // Don't process other clicks
+      return; // Don't process other clicks
     }
   }
 
@@ -924,7 +933,7 @@ void Application::onMouseClick(int button, int action, int mods) {
 
   // Handle asset actions panel buttons
   if (assetActionsPanel) {
-    for (Button* btn : assetActionsPanel->getButtons()) {
+    for (Button *btn : assetActionsPanel->getButtons()) {
       if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
         if (btn->isHighlighted()) {
           btn->setClicked(true);
@@ -937,9 +946,9 @@ void Application::onMouseClick(int button, int action, int mods) {
     }
   }
 
-    // Handle asset actions panel buttons
+  // Handle asset actions panel buttons
   if (filterPanel) {
-    for (Button* btn : filterPanel->getButtons()) {
+    for (Button *btn : filterPanel->getButtons()) {
       if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
         if (btn->isHighlighted()) {
           btn->setClicked(true);
@@ -954,7 +963,7 @@ void Application::onMouseClick(int button, int action, int mods) {
 
   // Handle track actions panel buttons
   if (trackActionsPanel) {
-    for (Button* btn : trackActionsPanel->getButtons()) {
+    for (Button *btn : trackActionsPanel->getButtons()) {
       if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
         if (btn->isHighlighted()) {
           btn->setClicked(true);
@@ -971,6 +980,59 @@ void Application::onMouseClick(int button, int action, int mods) {
   if (exportMenuController) {
     exportMenuController->onMouseClick(button, action, mods);
   }
+}
+
+void Application::onThemeChanged(const Theme &newTheme) {
+  assetActionsPanel->getContainer()->setBackgroundColor(
+      themeManager->getColor(ColorRole::PANEL_BACKGROUND));
+
+  filterPanel->getContainer()->setBackgroundColor(
+      themeManager->getColor(ColorRole::PANEL_BACKGROUND));
+
+  trackActionsPanel->getContainer()->setBackgroundColor(
+      themeManager->getColor(ColorRole::PANEL_BACKGROUND));
+
+  exportMenuView->getContainer()->setBackgroundColor(
+      themeManager->getColor(ColorRole::CONTAINER_BACKGROUND));
+
+  // rebuild all text labels
+  for (Glyph *label : labels) {
+    delete label;
+  }
+  labels.clear();
+
+  const float TITLE_HEIGHT = 0.035f;
+  const float VIEWPORT_X = 0.35f;
+  const float EXPORT_MENU_X = 0.92f;
+  const float TRACK_ACTIONS_WIDTH = 0.08f;
+  const float TRACKS_Y = 0.62f;
+
+  Text assetsLabel("Assets", themeManager->getColor(ColorRole::TEXT_PRIMARY),
+                   40);
+  Image *assetsImage = assetsLabel.renderToImage();
+  labels.push_back(new Glyph(0.02, 0.0, 0.09, TITLE_HEIGHT, *assetsImage));
+  delete assetsImage;
+
+  Text viewportLabel("Viewport",
+                     themeManager->getColor(ColorRole::TEXT_PRIMARY), 40);
+  Image *viewportImage = viewportLabel.renderToImage();
+  labels.push_back(
+      new Glyph(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
+  delete viewportImage;
+
+  Text exportLabel("Export", themeManager->getColor(ColorRole::TEXT_PRIMARY),
+                   40);
+  Image *exportImage = exportLabel.renderToImage();
+  labels.push_back(
+      new Glyph(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
+  delete exportImage;
+
+  Text tracksLabel("Tracks", themeManager->getColor(ColorRole::TEXT_PRIMARY),
+                   40);
+  Image *tracksImage = tracksLabel.renderToImage();
+  labels.push_back(
+      new Glyph(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1, 0.05, *tracksImage));
+  delete tracksImage;
 }
 
 } // namespace csci3081

@@ -5,6 +5,7 @@
 #include "ui/Button.h"
 #include "ui/TextButton.h"
 #include "ui/IconButton.h"
+#include "graphics/Color.h"
 #include <vector>
 #include <string>
 #include <functional>
@@ -23,10 +24,7 @@ public:
   /**
    * @brief Layout direction for buttons
    */
-  enum class LayoutDirection {
-    VERTICAL,
-    HORIZONTAL
-  };
+  enum class LayoutDirection { VERTICAL, HORIZONTAL };
 
   /**
    * @brief Create a button panel
@@ -38,7 +36,7 @@ public:
    * @param direction Layout direction
    */
   ButtonPanel(float x, float y, float w, float h,
-              const Color& backgroundColor = Color(50, 50, 50, 255),
+              const Color &backgroundColor = Color(50, 50, 50, 255),
               LayoutDirection direction = LayoutDirection::VERTICAL);
 
   ~ButtonPanel();
@@ -50,15 +48,15 @@ public:
    * @param iconPath Optional icon path
    * @return Pointer to created button
    */
-  Button* addTextButton(const std::string& label,
+  Button *addTextButton(const std::string &label,
                         std::function<void()> callback,
-                        const std::string& iconPath = "");
+                        const std::string &iconPath = "");
 
   /**
    * @brief Add a custom button to the panel
    * @param button Button to add (panel takes ownership)
    */
-  void addButton(Button* button);
+  void addButton(Button *button);
 
   /**
    * @brief Remove all buttons from the panel
@@ -76,13 +74,13 @@ public:
    * @param y Y coordinate (normalized)
    * @return Pointer to button, or nullptr if none found
    */
-  Button* getButtonAt(float x, float y) const;
+  Button *getButtonAt(float x, float y) const;
 
   /**
    * @brief Get all buttons in the panel
    * @return Vector of button pointers
    */
-  const std::vector<Button*>& getButtons() const { return buttons; }
+  const std::vector<Button *> &getButtons() const { return buttons; }
 
   /**
    * @brief Set button spacing
@@ -105,9 +103,12 @@ public:
    */
   void updateLayout();
 
+  // Getter function for private Container attribute
+  Container *getContainer() { return container; }
+
 private:
-  Container* container;
-  std::vector<Button*> buttons;
+  Container *container;
+  std::vector<Button *> buttons;
 
   float x, y, w, h;
   LayoutDirection direction;
@@ -124,7 +125,8 @@ private:
    * @param outW Output width
    * @param outH Output height
    */
-  void calculateButtonPosition(size_t index, float& outX, float& outY, float& outW, float& outH) const;
+  void calculateButtonPosition(size_t index, float &outX, float &outY,
+                               float &outW, float &outH) const;
 };
 
 } // namespace csci3081
