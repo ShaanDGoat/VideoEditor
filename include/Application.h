@@ -44,7 +44,6 @@ private:
   std::vector<Texture *> trackTextures;
   std::vector<std::string> trackFilters;
   Glyph *video;
-  Glyph* video;
   Image blank;
   TrackShader *trackShader;
 
