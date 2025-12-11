@@ -547,6 +547,10 @@ int Application::run(int argc, char *argv[]) {
     }
 
     double timeSinceStart = 0.0;
+    /*if (!is_playing) {
+      startPlayTime = std::chrono::steady_clock::now();
+      is_playing = true;
+    }*/
     if (is_playing) {
       std::chrono::steady_clock::time_point currentTime =
           std::chrono::steady_clock::now();
@@ -573,6 +577,7 @@ int Application::run(int argc, char *argv[]) {
     trackShader->use();
     trackShader->setFloat("duration", timeline->getTotalDuration());
     trackShader->setFloat("timeSinceStart", timeSinceStart);
+    //std::cout << timeSinceStart << std::endl;
 
     if (timeline->getTrackCount() > 0 && timeline->getTotalDuration() > 0) {
       // Render timeline composite
@@ -621,6 +626,7 @@ int Application::run(int argc, char *argv[]) {
         current_image = &(assets[0]->getFrame(timeSinceStart));
       }
     }
+    
 
     //videoTexture.copyToGPU(*current_image);
     //trackPanel.update(*current_image);
@@ -630,6 +636,8 @@ int Application::run(int argc, char *argv[]) {
       delete timeline_image;
     }
 
+
+    
     // -------------------------------------
     // Render Graphics - NEW LAYOUT
     // -------------------------------------
@@ -661,7 +669,7 @@ int Application::run(int argc, char *argv[]) {
       if (trackVisualization) {
         trackVisualization->draw(trackSelected, entrySelected, timeline->getCurrentTime());
       }
-
+      
       // Draw asset actions panel (yellow section)
       if (assetActionsPanel) {
         assetActionsPanel->draw();

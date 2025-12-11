@@ -22,6 +22,9 @@ public:
   void addTexture(Texture &texture);
   void removeTexture(Texture &texture);
   virtual void draw() const;
+  void setQuad(float x, float y, float w, float h) {
+    this->x = x; this->y = y; this->w = w; this->h = h;
+  }
 
   Glyph(const Glyph &glyph) = delete;
   Glyph &operator=(const Glyph &glyph) = delete;
