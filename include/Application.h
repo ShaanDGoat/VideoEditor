@@ -31,6 +31,8 @@ public:
   void onMouseMove(float x, float y);
   void onMouseClick(int button, int action, int mods);
   void onThemeChanged(const Theme &newTheme) override;
+  // keyboard shortcuts
+  void onKeyPress(int key, int scancode, int action, int mods);
 
   void addFilters();
   void updateFilters();
