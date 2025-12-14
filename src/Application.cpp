@@ -22,6 +22,14 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+static csci3081::Application* g_app_instance = nullptr;
+
+static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+   if (g_app_instance) {
+       g_app_instance->onKeyPress(key, scancode, action, mods);
+   }
+}
+
 namespace csci3081 {
 
 Application::Application() : blank(10,10), lowFilter(0.25*255), highFilter(0.75*255) {
@@ -34,6 +42,9 @@ Application::Application() : blank(10,10), lowFilter(0.25*255), highFilter(0.75*
 
   window = new Window();
   window->addObserver(*this);
+
+  g_app_instance = this;
+  glfwSetKeyCallback(window->getWindow(), key_callback);
 
   themeManager = new ThemeManager();
   themeManager->addObserver(this);
@@ -740,6 +751,12 @@ int Application::run(int argc, char *argv[]) {
   }
 
   return 0;
+}
+
+// keyboard shortcuts
+void Application::onKeyPress(int key, int scancode, int action, int mods) {
+ if (action != GLFW_PRESS) { return; }
+ std::cout << "[onKeyPress] key = " << key << std::endl;
 }
 
 void Application::onMouseMove(float x, float y) {
