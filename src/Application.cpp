@@ -446,10 +446,11 @@ int Application::run(int argc, char *argv[]) {
       new Button(VIEWPORT_X + VIEWPORT_WIDTH / 2 - 0.025f, // Centered
                  TITLE_HEIGHT + VIEWPORT_HEIGHT - 0.12f,   // Bottom of viewport
                  0.05, 0.1, Image("assets/images/play.png"), [this]() {
-                   this->is_playing = !this->is_playing;
-                   if (this->is_playing) {
-                     startPlayTime = std::chrono::steady_clock::now();
-                   }
+                  //  this->is_playing = !this->is_playing;
+                  //  if (this->is_playing) {
+                  //    startPlayTime = std::chrono::steady_clock::now();
+                  //  }
+                  togglePlayPause();
                  });
   play->setBorder(false);
 
@@ -755,8 +756,21 @@ int Application::run(int argc, char *argv[]) {
 
 // keyboard shortcuts
 void Application::onKeyPress(int key, int scancode, int action, int mods) {
- if (action != GLFW_PRESS) { return; }
- std::cout << "[onKeyPress] key = " << key << std::endl;
+  if (action != GLFW_PRESS) { return; }
+  std::cout << "[onKeyPress] key = " << key << std::endl;
+
+  if (key == 32) {
+    std::cout << "[pause/play] key = " << key << std::endl;
+    togglePlayPause();
+    return;
+  }
+}
+
+void Application::togglePlayPause() {
+  this->is_playing = !this->is_playing;
+  if (this->is_playing) {
+    startPlayTime = std::chrono::steady_clock::now();
+  }
 }
 
 void Application::onMouseMove(float x, float y) {

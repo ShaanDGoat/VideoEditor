@@ -38,6 +38,9 @@ public:
   void updateFilters();
 
 private:
+  //keyboard shortcuts
+  void togglePlayPause();
+  
   Window *window;
   ThemeManager *themeManager;
   std::vector<Button *> buttons;
