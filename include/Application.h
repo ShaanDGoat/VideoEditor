@@ -40,6 +40,8 @@ public:
 private:
   //keyboard shortcuts
   void togglePlayPause();
+  void skipForward();
+  void skipBackward();
   
   Window *window;
   ThemeManager *themeManager;
