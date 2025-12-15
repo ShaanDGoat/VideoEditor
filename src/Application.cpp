@@ -600,7 +600,7 @@ int Application::run(int argc, char *argv[]) {
       glfwSetWindowShouldClose(window->getWindow(), true);
     }
 
-    double timeSinceStart = 0.0;
+    double timeSinceStart = timeline->getCurrentTime();
     if (is_playing) {
       std::chrono::steady_clock::time_point currentTime =
           std::chrono::steady_clock::now();
@@ -764,6 +764,18 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     togglePlayPause();
     return;
   }
+  else if (key == 263) { // left
+    std::cout << "[skipBackward]" << std::endl;
+    skipBackward();
+  }
+  else if (key == 262) { // left
+    std::cout << "[skipForward]" << std::endl;
+    skipForward();
+  }
+  else {
+    std::cout << "No Shortcut Found" << std::endl;
+    return;
+  }
 }
 
 void Application::togglePlayPause() {
@@ -771,6 +783,39 @@ void Application::togglePlayPause() {
   if (this->is_playing) {
     startPlayTime = std::chrono::steady_clock::now();
   }
+}
+
+void Application::skipForward() {
+  double step = 1.0 / frame_rate;
+  double current = timeline->getCurrentTime();
+  double maxTime = timeline->getTotalDuration();
+
+  if (maxTime <= 0.0) {
+    if (assetSelected >= 0 && assetSelected < (int)assets.size()) {
+      maxTime = assets[assetSelected]->getDuration();
+    }
+  }
+  double newTime = current + step;
+
+  if (maxTime > 0.0 && newTime > maxTime) {
+    newTime = maxTime;
+  }
+
+  timeline->setCurrentTime(newTime);
+  std::cout << "[skipForward] time = " << newTime << "s, max = " << maxTime << "s\n";
+}
+
+void Application::skipBackward() {
+  double step = 1.0 / frame_rate;  // ~one frame
+  double current = timeline->getCurrentTime();
+
+  double newTime = current - step;
+  if (newTime < 0.0) {
+    newTime = 0.0;
+  }
+
+  timeline->setCurrentTime(newTime);
+  std::cout << "[skipBackward] time = " << newTime << "s" << std::endl;
 }
 
 void Application::onMouseMove(float x, float y) {
