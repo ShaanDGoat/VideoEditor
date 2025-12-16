@@ -11,6 +11,7 @@
 #include "graphics/Text.h"
 #include "ui/Button.h"
 #include "ui/IconButton.h"
+#include "ui/Label.h"
 #include "ui/ThemeManager.h"
 
 #include <cmath>
@@ -281,32 +282,25 @@ int Application::run(int argc, char *argv[]) {
   const float TRACKS_HEIGHT = 0.38f;         // Tracks section height
 
   // Create UI labels at top of each section
-  Text assetsLabel("Assets", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *assetsImage = assetsLabel.renderToImage();
-  labels.push_back(new Glyph(0.02, 0.0, 0.09, TITLE_HEIGHT, *assetsImage));
-  delete assetsImage;
+  Label *assetsLabel = new Label(0.02, 0.0, 0.09, TITLE_HEIGHT, "Assets",
+                                 ColorRole::TEXT_PRIMARY, 40);
+  labels.push_back(assetsLabel);
+  themeManager->addObserver(assetsLabel);
 
-  Text viewportLabel("Viewport",
-                     themeManager->getColor(ColorRole::TEXT_PRIMARY), 40);
-  Image *viewportImage = viewportLabel.renderToImage();
-  labels.push_back(
-      new Glyph(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
-  delete viewportImage;
+  Label *viewportLabel = new Label(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT,
+                                   "Viewport", ColorRole::TEXT_PRIMARY, 40);
+  labels.push_back(viewportLabel);
+  themeManager->addObserver(viewportLabel);
 
-  Text exportLabel("Export", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *exportImage = exportLabel.renderToImage();
-  labels.push_back(
-      new Glyph(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
-  delete exportImage;
+  Label *exportLabel = new Label(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT,
+                                 "Export", ColorRole::TEXT_PRIMARY, 40);
+  labels.push_back(exportLabel);
+  themeManager->addObserver(exportLabel);
 
-  Text tracksLabel("Tracks", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *tracksImage = tracksLabel.renderToImage();
-  labels.push_back(
-      new Glyph(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1, 0.05, *tracksImage));
-  delete tracksImage;
+  Label *tracksLabel = new Label(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1,
+                                 0.05, "Tracks", ColorRole::TEXT_PRIMARY, 40);
+  labels.push_back(tracksLabel);
+  themeManager->addObserver(tracksLabel);
 
   // Create thumbnail buttons in ASSET AREA (blue section)
   for (int i = 0; i < assets.size(); i++) {
@@ -1061,46 +1055,6 @@ void Application::onMouseClick(int button, int action, int mods) {
   }
 }
 
-void Application::onThemeChanged(const Theme &newTheme) {
-
-  // rebuild all text labels
-  for (Glyph *label : labels) {
-    delete label;
-  }
-  labels.clear();
-
-  const float TITLE_HEIGHT = 0.035f;
-  const float VIEWPORT_X = 0.35f;
-  const float EXPORT_MENU_X = 0.92f;
-  const float TRACK_ACTIONS_WIDTH = 0.08f;
-  const float TRACKS_Y = 0.62f;
-
-  Text assetsLabel("Assets", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *assetsImage = assetsLabel.renderToImage();
-  labels.push_back(new Glyph(0.02, 0.0, 0.09, TITLE_HEIGHT, *assetsImage));
-  delete assetsImage;
-
-  Text viewportLabel("Viewport",
-                     themeManager->getColor(ColorRole::TEXT_PRIMARY), 40);
-  Image *viewportImage = viewportLabel.renderToImage();
-  labels.push_back(
-      new Glyph(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
-  delete viewportImage;
-
-  Text exportLabel("Export", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *exportImage = exportLabel.renderToImage();
-  labels.push_back(
-      new Glyph(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
-  delete exportImage;
-
-  Text tracksLabel("Tracks", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *tracksImage = tracksLabel.renderToImage();
-  labels.push_back(
-      new Glyph(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1, 0.05, *tracksImage));
-  delete tracksImage;
-}
+void Application::onThemeChanged(const Theme &newTheme) {}
 
 } // namespace csci3081
