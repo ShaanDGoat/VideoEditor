@@ -43,6 +43,7 @@ private:
   void skipForward();
   void skipBackward();
   void createNewTrack();
+  void addSelectedAssetToSelectedTrack();
   
   Window *window;
   ThemeManager *themeManager;

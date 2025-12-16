@@ -775,10 +775,54 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
   else if (key == 78) {
     std::cout << "[newTrack]" << std::endl;
     createNewTrack();
+    return;
+  }
+  else if (key == 257) {
+    std::cout << "[addAsset] key" << std::endl;
+    addSelectedAssetToSelectedTrack();
+    return;
   }
   else {
     std::cout << "No Shortcut Found" << std::endl;
     return;
+  }
+}
+
+void Application::addSelectedAssetToSelectedTrack() {
+  std::cout << "Add to Track clicked" << std::endl;
+
+  if (assetSelected < 0 || assetSelected >= assets.size()) {
+    std::cerr << "No asset selected" << std::endl;
+    return;
+  }
+
+  if (trackSelected < 0 || trackSelected >= timeline->getTrackCount()) {
+    std::cerr << "No valid track selected" << std::endl;
+    return;
+  }
+
+  // Get selected asset
+  IAsset *asset = assets[assetSelected];
+
+  // Get the selected track to calculate start time
+  Track *track = timeline->getTrack(trackSelected);
+  double startTime = track->getTotalDuration(); // Add at end of this track
+
+  // Get duration from asset
+  double duration = asset->getDuration();
+
+  // Create timeline entry
+  TimelineEntry entry(asset, startTime, duration);
+
+  // Add to selected track
+  bool success = timeline->addEntryToTrack(trackSelected, entry);
+
+  if (success) {
+    std::cout << "Added asset " << assetSelected << " to track "
+              << trackSelected << " at time " << startTime
+              << "s (duration: " << duration << "s)" << std::endl;
+  } else {
+    std::cerr << "Failed to add asset to track (may overlap)" << std::endl;
   }
 }
 
