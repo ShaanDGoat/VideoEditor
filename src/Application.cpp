@@ -25,12 +25,12 @@
 
 static csci3081::Application *g_app_instance = nullptr;
 
-static void key_callback(GLFWwindow *window, int key, int scancode, int action,
-                         int mods) {
-  if (g_app_instance) {
-    g_app_instance->onKeyPress(key, scancode, action, mods);
-  }
+static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+    if (g_app_instance) {
+        g_app_instance->onKeyPress(key, scancode, action, mods);
+    }
 }
+
 
 namespace csci3081 {
 
@@ -46,8 +46,12 @@ Application::Application()
   window = new Window();
   window->addObserver(*this);
 
+  // NEW: register this Application as the global instance
   g_app_instance = this;
+
+  // NEW: tell GLFW to send key events to our callback
   glfwSetKeyCallback(window->getWindow(), key_callback);
+
 
   themeManager = new ThemeManager();
 
@@ -356,70 +360,72 @@ int Application::run(int argc, char *argv[]) {
 
   // Add action buttons for assets - with color-coded text
   assetActionsPanel->addTextButton("+ Add", [this]() {
-    std::cout << "Add to Track clicked" << std::endl;
+    // std::cout << "Add to Track clicked" << std::endl;
 
-    if (assetSelected < 0 || assetSelected >= assets.size()) {
-      std::cerr << "No asset selected" << std::endl;
-      return;
-    }
+    // if (assetSelected < 0 || assetSelected >= assets.size()) {
+    //   std::cerr << "No asset selected" << std::endl;
+    //   return;
+    // }
 
-    if (trackSelected < 0 || trackSelected >= timeline->getTrackCount()) {
-      std::cerr << "No valid track selected" << std::endl;
-      return;
-    }
+    // if (trackSelected < 0 || trackSelected >= timeline->getTrackCount()) {
+    //   std::cerr << "No valid track selected" << std::endl;
+    //   return;
+    // }
 
-    // Get selected asset
-    IAsset *asset = assets[assetSelected];
+    // // Get selected asset
+    // IAsset *asset = assets[assetSelected];
 
-    // Get the selected track to calculate start time
-    Track *track = timeline->getTrack(trackSelected);
-    double startTime = track->getTotalDuration(); // Add at end of this track
+    // // Get the selected track to calculate start time
+    // Track *track = timeline->getTrack(trackSelected);
+    // double startTime = track->getTotalDuration(); // Add at end of this track
 
-    // Get duration from asset
-    double duration = asset->getDuration();
+    // // Get duration from asset
+    // double duration = asset->getDuration();
 
-    // Create timeline entry
-    TimelineEntry entry(asset, startTime, duration);
+    // // Create timeline entry
+    // TimelineEntry entry(asset, startTime, duration);
 
-    // Add to selected track
-    bool success = timeline->addEntryToTrack(trackSelected, entry);
+    // // Add to selected track
+    // bool success = timeline->addEntryToTrack(trackSelected, entry);
 
-    if (success) {
-      std::cout << "Added asset " << assetSelected << " to track "
-                << trackSelected << " at time " << startTime
-                << "s (duration: " << duration << "s)" << std::endl;
-    } else {
-      std::cerr << "Failed to add asset to track (may overlap)" << std::endl;
-    }
+    // if (success) {
+    //   std::cout << "Added asset " << assetSelected << " to track "
+    //             << trackSelected << " at time " << startTime
+    //             << "s (duration: " << duration << "s)" << std::endl;
+    // } else {
+    //   std::cerr << "Failed to add asset to track (may overlap)" << std::endl;
+    // }
+    addSelectedAssetToSelectedTrack();
   });
 
   assetActionsPanel->addTextButton("- Remove", [this]() {
-    std::cout << "Remove from Track clicked" << std::endl;
+    // std::cout << "Remove from Track clicked" << std::endl;
 
-    if (entrySelected < 0) {
-      std::cerr << "No timeline entry selected" << std::endl;
-      return;
-    }
+    // if (entrySelected < 0) {
+    //   std::cerr << "No timeline entry selected" << std::endl;
+    //   return;
+    // }
 
-    if (trackSelected < 0 || trackSelected >= timeline->getTrackCount()) {
-      std::cerr << "No valid track selected" << std::endl;
-      return;
-    }
+    // if (trackSelected < 0 || trackSelected >= timeline->getTrackCount()) {
+    //   std::cerr << "No valid track selected" << std::endl;
+    //   return;
+    // }
 
-    Track *track = timeline->getTrack(trackSelected);
-    if (entrySelected >= track->getEntryCount()) {
-      std::cerr << "Invalid entry index" << std::endl;
-      return;
-    }
+    // Track *track = timeline->getTrack(trackSelected);
+    // if (entrySelected >= track->getEntryCount()) {
+    //   std::cerr << "Invalid entry index" << std::endl;
+    //   return;
+    // }
 
-    bool success = track->removeEntry(entrySelected);
-    if (success) {
-      std::cout << "Removed entry " << entrySelected << " from track "
-                << trackSelected << std::endl;
-      entrySelected = -1; // Clear selection
-    } else {
-      std::cerr << "Failed to remove entry" << std::endl;
-    }
+    // bool success = track->removeEntry(entrySelected);
+    // if (success) {
+    //   std::cout << "Removed entry " << entrySelected << " from track "
+    //             << trackSelected << std::endl;
+    //   entrySelected = -1; // Clear selection
+    // } else {
+    //   std::cerr << "Failed to remove entry" << std::endl;
+    // }
+    removeAssetFromSelectedTrack();
   });
 
   filterPanel = new ButtonPanel(
@@ -438,11 +444,11 @@ int Application::run(int argc, char *argv[]) {
       new Button(VIEWPORT_X + VIEWPORT_WIDTH / 2 - 0.025f, // Centered
                  TITLE_HEIGHT + VIEWPORT_HEIGHT - 0.12f,   // Bottom of viewport
                  0.05, 0.1, Image("assets/images/play.png"), [this]() {
-                   //  this->is_playing = !this->is_playing;
-                   //  if (this->is_playing) {
-                   //    startPlayTime = std::chrono::steady_clock::now();
-                   //  }
-                   togglePlayPause();
+                //    this->is_playing = !this->is_playing;
+                //    if (this->is_playing) {
+                //      startPlayTime = std::chrono::steady_clock::now();
+                //    }
+                togglePlayPause();
                  });
   play->setBorder(false);
 
@@ -467,21 +473,22 @@ int Application::run(int argc, char *argv[]) {
 
   // Add action buttons for tracks with symbols
   trackActionsPanel->addTextButton("+ New Track", [this]() {
-    std::cout << "New Track clicked" << std::endl;
+    // std::cout << "New Track clicked" << std::endl;
 
-    // Create a new track
-    size_t trackIndex = timeline->addTrack();
+    // // Create a new track
+    // size_t trackIndex = timeline->addTrack();
 
-    // Switch to the new track
-    trackSelected = trackIndex;
-    entrySelected = -1; // Clear entry selection
+    // // Switch to the new track
+    // trackSelected = trackIndex;
+    // entrySelected = -1; // Clear entry selection
 
-    std::cout << "Created track " << trackIndex << ", now using track "
-              << trackSelected << std::endl;
+    // std::cout << "Created track " << trackIndex << ", now using track "
+    //           << trackSelected << std::endl;
 
-    this->trackTextures.push_back(new Texture(blank));
-    this->video->setTextures(trackTextures);
-    this->updateFilters();
+    // this->trackTextures.push_back(new Texture(blank));
+    // this->video->setTextures(trackTextures);
+    // this->updateFilters();
+    createNewTrack();
   });
 
   trackActionsPanel->addTextButton("X Clear All", [this]() {
@@ -596,7 +603,7 @@ int Application::run(int argc, char *argv[]) {
       glfwSetWindowShouldClose(window->getWindow(), true);
     }
 
-    double timeSinceStart = timeline->getCurrentTime();
+    double timeSinceStart = timeline->getCurrentTime(); // added here ======================================================================================
     if (is_playing) {
       std::chrono::steady_clock::time_point currentTime =
           std::chrono::steady_clock::now();
@@ -752,13 +759,27 @@ int Application::run(int argc, char *argv[]) {
 
 // keyboard shortcuts
 void Application::onKeyPress(int key, int scancode, int action, int mods) {
-  if (action != GLFW_PRESS) {
-    return;
-  }
+  if (action != GLFW_PRESS) { return; }
+
   std::cout << "[onKeyPress] key = " << key << std::endl;
 
-  if (key == 32) {
-    std::cout << "[pause/play] key = " << key << std::endl;
+  if (key == 78) {
+    std::cout << "[newTrack]" << std::endl;
+    createNewTrack();
+    return;
+  }
+  else if (key == 259) {
+    std::cout << "[removeAsset]" << std::endl;
+    removeAssetFromSelectedTrack();
+    return;
+  } 
+  else if (key == 257) {
+    std::cout << "[addAsset] key" << std::endl;
+    addSelectedAssetToSelectedTrack();
+    return;
+  }
+  else if (key == 32) {
+    std::cout << "[pause/play] key" << std::endl;
     togglePlayPause();
     return;
   } else if (key == 263) { // left
@@ -767,10 +788,29 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
   } else if (key == 262) { // left
     std::cout << "[skipForward]" << std::endl;
     skipForward();
-  } else {
-    std::cout << "No Shortcut Found" << std::endl;
+  }
+  else {
+    std::cout << "No shortcut found" << std::endl;
     return;
   }
+}
+
+void Application::createNewTrack() {
+  std::cout << "New Track action" << std::endl;
+
+  // Create a new track
+  size_t trackIndex = timeline->addTrack();
+
+  // Switch to the new track
+  trackSelected = trackIndex;
+  entrySelected = -1;
+
+  std::cout << "Created track " << trackIndex << ", now using track "
+            << trackSelected << std::endl;
+
+  this->trackTextures.push_back(new Texture(blank));
+  this->video->setTextures(trackTextures);
+  this->updateFilters();
 }
 
 void Application::togglePlayPause() {
@@ -812,6 +852,73 @@ void Application::skipBackward() {
 
   timeline->setCurrentTime(newTime);
   std::cout << "[skipBackward] time = " << newTime << "s" << std::endl;
+}
+
+void Application::addSelectedAssetToSelectedTrack() {
+  std::cout << "Add to Track clicked" << std::endl;
+
+  if (assetSelected < 0 || assetSelected >= assets.size()) {
+    std::cerr << "No asset selected" << std::endl;
+    return;
+  }
+
+  if (trackSelected < 0 || trackSelected >= timeline->getTrackCount()) {
+    std::cerr << "No valid track selected" << std::endl;
+    return;
+  }
+
+  // Get selected asset
+  IAsset *asset = assets[assetSelected];
+
+  // Get the selected track to calculate start time
+  Track *track = timeline->getTrack(trackSelected);
+  double startTime = track->getTotalDuration(); // Add at end of this track
+
+  // Get duration from asset
+  double duration = asset->getDuration();
+
+  // Create timeline entry
+  TimelineEntry entry(asset, startTime, duration);
+
+  // Add to selected track
+  bool success = timeline->addEntryToTrack(trackSelected, entry);
+
+  if (success) {
+    std::cout << "Added asset " << assetSelected << " to track "
+              << trackSelected << " at time " << startTime
+              << "s (duration: " << duration << "s)" << std::endl;
+  } else {
+    std::cerr << "Failed to add asset to track (may overlap)" << std::endl;
+  }
+}
+
+void Application::removeAssetFromSelectedTrack() {
+  std::cout << "Remove from Track clicked" << std::endl;
+
+  if (entrySelected < 0) {
+    std::cerr << "No timeline entry selected" << std::endl;
+    return;
+  }
+
+  if (trackSelected < 0 || trackSelected >= timeline->getTrackCount()) {
+    std::cerr << "No valid track selected" << std::endl;
+    return;
+  }
+
+  Track *track = timeline->getTrack(trackSelected);
+  if (entrySelected >= track->getEntryCount()) {
+    std::cerr << "Invalid entry index" << std::endl;
+    return;
+  }
+
+  bool success = track->removeEntry(entrySelected);
+  if (success) {
+    std::cout << "Removed entry " << entrySelected << " from track "
+              << trackSelected << std::endl;
+    entrySelected = -1; // Clear selection
+  } else {
+    std::cerr << "Failed to remove entry" << std::endl;
+  } 
 }
 
 void Application::onMouseMove(float x, float y) {

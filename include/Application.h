@@ -38,6 +38,9 @@ public:
 
 private:
   // keyboard shortcuts
+  void createNewTrack();
+  void addSelectedAssetToSelectedTrack();
+  void removeAssetFromSelectedTrack();
   void togglePlayPause();
   void skipForward();
   void skipBackward();
