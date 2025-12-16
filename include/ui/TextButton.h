@@ -1,9 +1,9 @@
 #ifndef UI_TEXT_BUTTON_H
 #define UI_TEXT_BUTTON_H
 
-#include "ui/Button.h"
-#include "graphics/Text.h"
 #include "graphics/Color.h"
+#include "graphics/Text.h"
+#include "ui/Button.h"
 #include <string>
 
 namespace csci3081 {
@@ -27,18 +27,23 @@ public:
    * @param fontFamily Font filename (in assets/fonts/)
    * @param func Callback function when clicked
    */
-  TextButton(float x, float y, float w, float h,
-             const std::string& text,
-             const Color& color = Color(255, 255, 255, 255),
-             int fontSize = 48,
-             const std::string& fontFamily = "Roboto-Regular.ttf",
-             std::function<void()> func = []() {});
+  TextButton(
+      float x, float y, float w, float h, const std::string &text,
+      const Color &color = Color(255, 255, 255, 255), int fontSize = 48,
+      const std::string &fontFamily = "Roboto-Regular.ttf",
+      std::function<void()> func = []() {});
 
   virtual ~TextButton();
 
+  /**
+   * @brief Set the button text color
+   * @param color The new text color
+   */
+  void setTextColor(const Color &color);
+
 private:
-  Text* textRenderer;
-  Image* textImage;
+  Text *textRenderer;
+  Image *textImage;
 };
 
 } // namespace csci3081
