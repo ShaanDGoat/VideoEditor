@@ -13,7 +13,6 @@ enum class ColorRole {
   PANEL_BACKGROUND,
   CONTAINER_BACKGROUND,
   TEXT_PRIMARY,
-  TEXT_BUTTON,
 };
 
 class Theme {

@@ -24,7 +24,6 @@ void Theme::initializeDarkTheme() {
 
   // Text
   colors.insert({ColorRole::TEXT_PRIMARY, Color(255, 255, 255, 255)});
-  colors.insert({ColorRole::TEXT_BUTTON, Color(255, 255, 255, 255)});
 }
 
 void Theme::initializeGrayTheme() {
@@ -33,7 +32,6 @@ void Theme::initializeGrayTheme() {
   colors.insert({ColorRole::CONTAINER_BACKGROUND, Color(140, 140, 140, 255)});
 
   colors.insert({ColorRole::TEXT_PRIMARY, Color(20, 20, 20, 255)});
-  colors.insert({ColorRole::TEXT_BUTTON, Color(20, 20, 20, 255)});
 }
 
 void Theme::initializeLightTheme() {
@@ -42,7 +40,6 @@ void Theme::initializeLightTheme() {
   colors.insert({ColorRole::CONTAINER_BACKGROUND, Color(235, 235, 235, 255)});
 
   colors.insert({ColorRole::TEXT_PRIMARY, Color(33, 33, 33, 255)});
-  colors.insert({ColorRole::TEXT_BUTTON, Color(33, 33, 33, 255)});
 }
 
 } // namespace csci3081
