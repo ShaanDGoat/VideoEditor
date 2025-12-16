@@ -192,7 +192,7 @@ void Application::addFilters() {
     this->updateFilters();
   });
 
-  filterPanel->addTextButton("Disolve", [this]() {
+  filterPanel->addTextButton("Dissolve", [this]() {
     // Set the transparency of the trackColor to disolve over time
 
     std::string code =
@@ -772,10 +772,32 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     std::cout << "[skipForward]" << std::endl;
     skipForward();
   }
+  else if (key == 78) {
+    std::cout << "[newTrack]" << std::endl;
+    createNewTrack();
+  }
   else {
     std::cout << "No Shortcut Found" << std::endl;
     return;
   }
+}
+
+void Application::createNewTrack() {
+  std::cout << "New Track action" << std::endl;
+
+  // Create a new track
+  size_t trackIndex = timeline->addTrack();
+
+  // Switch to the new track
+  trackSelected = trackIndex;
+  entrySelected = -1;
+
+  std::cout << "Created track " << trackIndex << ", now using track "
+            << trackSelected << std::endl;
+
+  this->trackTextures.push_back(new Texture(blank));
+  this->video->setTextures(trackTextures);
+  this->updateFilters();
 }
 
 void Application::togglePlayPause() {

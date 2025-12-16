@@ -42,6 +42,7 @@ private:
   void togglePlayPause();
   void skipForward();
   void skipBackward();
+  void createNewTrack();
   
   Window *window;
   ThemeManager *themeManager;
