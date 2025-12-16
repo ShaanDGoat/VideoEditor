@@ -19,9 +19,9 @@ public:
   ~ThemeManager();
 
   void setTheme(ThemeType type);
-  void setCustomTheme(const std::map<ColorRole, Color>& colors);
+  void addCustomTheme(const std::map<ColorRole, Color>& colors);
   void toggleTheme();
-  const Theme &getCurrentTheme() const { return *currentTheme; }
+  const Theme &getCurrentTheme() const { return *themes[currentThemeIndex]; }
   Color getColor(ColorRole role) const;
 
   void addObserver(IThemeObserver *observer);
@@ -31,7 +31,8 @@ public:
   ThemeManager &operator=(const ThemeManager &) = delete;
 
 private:
-  Theme *currentTheme;
+  std::vector<Theme *> themes;
+  int currentThemeIndex;
   std::vector<IThemeObserver *> observers;
 
   void notifyObservers();

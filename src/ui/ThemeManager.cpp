@@ -3,39 +3,41 @@
 
 namespace csci3081 {
 
-ThemeManager::ThemeManager() { currentTheme = new Theme(ThemeType::DARK); }
+ThemeManager::ThemeManager() {
+  themes.push_back(new Theme(ThemeType::DARK));
+  themes.push_back(new Theme(ThemeType::LIGHT));
+  currentThemeIndex = 0;
+}
 
-ThemeManager::~ThemeManager() { delete currentTheme; }
-
-void ThemeManager::setTheme(ThemeType type) {
-  if (currentTheme->getType() != type) {
-    delete currentTheme;
-    currentTheme = new Theme(type);
-    notifyObservers();
+ThemeManager::~ThemeManager() {
+  for (Theme *theme : themes) {
+    delete theme;
   }
 }
 
-void ThemeManager::setCustomTheme(const std::map<ColorRole, Color>& colors) {
-  delete currentTheme;
-  currentTheme = new Theme(colors);
+void ThemeManager::setTheme(ThemeType type) {
+  for (int i = 0; i < themes.size(); i++) {
+    if (themes[i]->getType() == type) {
+      currentThemeIndex = i;
+      notifyObservers();
+      return;
+    }
+  }
+}
+
+void ThemeManager::addCustomTheme(const std::map<ColorRole, Color>& colors) {
+  themes.push_back(new Theme(colors));
+  currentThemeIndex = themes.size() - 1;
   notifyObservers();
 }
 
 void ThemeManager::toggleTheme() {
-  ThemeType currentType = currentTheme->getType();
-  ThemeType newType;
-
-  if (currentType == ThemeType::DARK) {
-    newType = ThemeType::LIGHT;
-  } else {
-    newType = ThemeType::DARK;
-  }
-
-  setTheme(newType);
+  currentThemeIndex = (currentThemeIndex + 1) % themes.size();
+  notifyObservers();
 }
 
 Color ThemeManager::getColor(ColorRole role) const {
-  return currentTheme->getColor(role);
+  return themes[currentThemeIndex]->getColor(role);
 }
 
 void ThemeManager::addObserver(IThemeObserver *observer) {
@@ -51,7 +53,7 @@ void ThemeManager::removeObserver(IThemeObserver *observer) {
 
 void ThemeManager::notifyObservers() {
   for (auto observer : observers) {
-    observer->onThemeChanged(*currentTheme);
+    observer->onThemeChanged(*themes[currentThemeIndex]);
   }
 }
 

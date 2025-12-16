@@ -80,7 +80,7 @@ Application::Application()
   float pH = 0.7f;
   customThemePanel = new CustomThemePanel((1.0f - pW)/2.0f, (1.0f - pH)/2.0f, pW, pH, 
       [this](const std::map<ColorRole, Color>& colors) {
-          themeManager->setCustomTheme(colors);
+          themeManager->addCustomTheme(colors);
       },
       []() {
           // Cancel callback does nothing
