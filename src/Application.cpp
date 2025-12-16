@@ -31,6 +31,12 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
     }
 }
 
+static void char_callback(GLFWwindow* window, unsigned int codepoint) {
+    if (g_app_instance) {
+        g_app_instance->onChar(codepoint);
+    }
+}
+
 
 namespace csci3081 {
 
@@ -52,6 +58,9 @@ Application::Application()
   // NEW: tell GLFW to send key events to our callback
   glfwSetKeyCallback(window->getWindow(), key_callback);
 
+  // Similar to the above, but for character input (numbers in this case)
+  glfwSetCharCallback(window->getWindow(), char_callback);
+
 
   themeManager = new ThemeManager();
 
@@ -65,6 +74,18 @@ Application::Application()
   exportMenuModel = nullptr;
   exportMenuView = nullptr;
   exportMenuController = nullptr;
+
+  // Panel to add custom theme
+  float pW = 0.6f;
+  float pH = 0.7f;
+  customThemePanel = new CustomThemePanel((1.0f - pW)/2.0f, (1.0f - pH)/2.0f, pW, pH, 
+      [this](const std::map<ColorRole, Color>& colors) {
+          themeManager->setCustomTheme(colors);
+      },
+      []() {
+          // Cancel callback does nothing
+      }
+  );
 
   for (int y = 0; y < blank.getHeight(); y++) {
     for (int x = 0; x < blank.getWidth(); x++) {
@@ -470,6 +491,9 @@ int Application::run(int argc, char *argv[]) {
   // add theme toggle button to action panel
   trackActionsPanel->addTextButton("Toggle Theme",
                                    [this]() { themeManager->toggleTheme(); });
+  
+  trackActionsPanel->addTextButton("Add Custom Theme",
+                                   [this]() { customThemePanel->setVisible(true); });
 
   // Add action buttons for tracks with symbols
   trackActionsPanel->addTextButton("+ New Track", [this]() {
@@ -743,6 +767,10 @@ int Application::run(int argc, char *argv[]) {
       if (exportMenuView) {
         exportMenuView->draw();
       }
+
+      if (customThemePanel) {
+        customThemePanel->draw();
+      }
     }
 
     window->swapBuffers();
@@ -759,7 +787,15 @@ int Application::run(int argc, char *argv[]) {
 
 // keyboard shortcuts
 void Application::onKeyPress(int key, int scancode, int action, int mods) {
-  if (action != GLFW_PRESS) { return; }
+  if (action != GLFW_PRESS && action != GLFW_REPEAT) { return; }
+
+  // Handle deletion for RGB inputs (backspace)
+  if (customThemePanel && customThemePanel->isVisible()) {
+      customThemePanel->onKeyPress(key);
+      if (key == 259) return;
+  }
+
+  if (action != GLFW_PRESS) return;
 
   std::cout << "[onKeyPress] key = " << key << std::endl;
 
@@ -793,6 +829,13 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     std::cout << "No shortcut found" << std::endl;
     return;
   }
+}
+
+// Pipe character input to custom theme panel
+void Application::onChar(unsigned int codepoint) {
+    if (customThemePanel && customThemePanel->isVisible()) {
+        customThemePanel->onChar(static_cast<char>(codepoint));
+    }
 }
 
 void Application::createNewTrack() {
@@ -1037,6 +1080,14 @@ void Application::onMouseClick(int button, int action, int mods) {
       isResizingEntry = false;
       std::cout << "Finished resizing entry" << std::endl;
     }
+  }
+
+  // Pipe click actions to the custom theme panel
+  if (customThemePanel && customThemePanel->isVisible()) {
+      if (action == GLFW_PRESS) {
+          customThemePanel->onMouseClick(x, y);
+      }
+      return;
   }
 
   // Handle track visualization clicks for track/entry selection, dragging, and

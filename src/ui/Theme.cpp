@@ -5,9 +5,13 @@ namespace csci3081 {
 Theme::Theme(ThemeType type) : type(type) {
   if (type == ThemeType::DARK) {
     initializeDarkTheme();
-  } else {
+  } else if (type == ThemeType::LIGHT) {
     initializeLightTheme();
   }
+}
+
+Theme::Theme(const std::map<ColorRole, Color>& customColors) : type(ThemeType::CUSTOM) {
+  this->colors = customColors;
 }
 
 // This .at() is the same as doing color[role] in a normal hashmap/dictionary

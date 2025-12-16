@@ -11,6 +11,7 @@
 #include "ui/ButtonPanel.h"
 #include "ui/Theme.h"
 #include "ui/ThemeManager.h"
+#include "ui/CustomThemePanel.h"
 #include "ui/TrackVisualization.h"
 #include "ui/export/ExportMenuController.h"
 #include "ui/export/ExportMenuModel.h"
@@ -32,6 +33,8 @@ public:
   void onMouseClick(int button, int action, int mods);
   // keyboard shortcuts
   void onKeyPress(int key, int scancode, int action, int mods);
+    // char handling
+  void onChar(unsigned int codepoint);
 
   void addFilters();
   void updateFilters();
@@ -80,6 +83,7 @@ private:
   ButtonPanel *assetActionsPanel;
   ButtonPanel *trackActionsPanel;
   ButtonPanel *filterPanel;
+  CustomThemePanel *customThemePanel;
   TrackVisualization *trackVisualization;
 
   // Export menu (MVC pattern)

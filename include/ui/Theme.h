@@ -6,7 +6,7 @@
 
 namespace csci3081 {
 
-enum class ThemeType { DARK, LIGHT };
+enum class ThemeType { DARK, LIGHT, CUSTOM };
 
 enum class ColorRole {
   WINDOW_BACKGROUND,
@@ -18,6 +18,7 @@ enum class ColorRole {
 class Theme {
 public:
   Theme(ThemeType type);
+  Theme(const std::map<ColorRole, Color>& customColors);
   Color getColor(ColorRole role) const;
   ThemeType getType() const { return type; }
 

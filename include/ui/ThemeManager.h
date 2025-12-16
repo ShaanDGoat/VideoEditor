@@ -19,6 +19,7 @@ public:
   ~ThemeManager();
 
   void setTheme(ThemeType type);
+  void setCustomTheme(const std::map<ColorRole, Color>& colors);
   void toggleTheme();
   const Theme &getCurrentTheme() const { return *currentTheme; }
   Color getColor(ColorRole role) const;

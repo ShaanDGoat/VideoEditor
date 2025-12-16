@@ -15,6 +15,12 @@ void ThemeManager::setTheme(ThemeType type) {
   }
 }
 
+void ThemeManager::setCustomTheme(const std::map<ColorRole, Color>& colors) {
+  delete currentTheme;
+  currentTheme = new Theme(colors);
+  notifyObservers();
+}
+
 void ThemeManager::toggleTheme() {
   ThemeType currentType = currentTheme->getType();
   ThemeType newType;
