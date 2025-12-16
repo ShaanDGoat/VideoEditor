@@ -796,10 +796,18 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     std::cout << "[skipForward]" << std::endl;
     skipForward();
   }
+  else if (key == 268){
+    std::cout << "[jumpToStart]" << std::endl;
+    jumpToStart();
+  }
   else {
     std::cout << "No shortcut found" << std::endl;
     return;
   }
+}
+
+void Application::jumpToStart() {
+  timeline->setCurrentTime(0.0);
 }
 
 void Application::createNewTrack() {
