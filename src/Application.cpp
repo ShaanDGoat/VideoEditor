@@ -804,10 +804,51 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     std::cout << "[jumpToEnd]" << std::endl;
     jumpToEnd();
   }
+  else if (key == 91){
+    std::cout << "[previousTrack]" << std::endl;
+    previousTrack();
+  }
+  else if (key == 93){
+    std::cout << "[nextTrack]" << std::endl;
+    nextTrack();
+  }
   else {
     std::cout << "No shortcut found" << std::endl;
     return;
   }
+}
+
+void Application::previousTrack() {
+    std::cout << "Previous Track" << std::endl;
+    if (timeline->getTrackCount() == 0) {
+        std::cerr << "No tracks available" << std::endl;
+        return;
+    }
+
+    if (this->trackSelected > 0) {
+        this->trackSelected--;
+    } else {
+        this->trackSelected = timeline->getTrackCount() - 1;
+    }
+    this->entrySelected = -1;
+    std::cout << "Selected track " << this->trackSelected << std::endl;
+}
+
+
+void Application::nextTrack() {
+    std::cout << "Next Track" << std::endl;
+    if (timeline->getTrackCount() == 0) {
+        std::cerr << "No tracks available" << std::endl;
+        return;
+    }
+
+    if (this->trackSelected < timeline->getTrackCount() - 1) {
+        this->trackSelected++;
+    } else {
+        this->trackSelected = 0;
+    }
+    this->entrySelected = -1;
+    std::cout << "Selected track " << this->trackSelected << std::endl;
 }
 
 void Application::jumpToStart() {
