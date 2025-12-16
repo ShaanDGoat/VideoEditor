@@ -19,7 +19,7 @@ enum class ColorRole {
 class Theme {
 public:
   Theme(ThemeType type);
-  Color getColor(ColorRole role);
+  Color getColor(ColorRole role) const;
   ThemeType getType() const { return type; }
 
 private:

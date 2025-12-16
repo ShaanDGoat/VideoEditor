@@ -1,14 +1,15 @@
 #ifndef UI_BUTTON_PANEL_H_
 #define UI_BUTTON_PANEL_H_
 
-#include "ui/Container.h"
-#include "ui/Button.h"
-#include "ui/TextButton.h"
-#include "ui/IconButton.h"
 #include "graphics/Color.h"
-#include <vector>
-#include <string>
+#include "ui/Button.h"
+#include "ui/Container.h"
+#include "ui/IconButton.h"
+#include "ui/TextButton.h"
+#include "ui/ThemeManager.h"
 #include <functional>
+#include <string>
+#include <vector>
 
 namespace csci3081 {
 
@@ -19,7 +20,7 @@ namespace csci3081 {
  * in a vertical or horizontal layout. Useful for creating action menus
  * and toolbars.
  */
-class ButtonPanel {
+class ButtonPanel : public IThemeObserver {
 public:
   /**
    * @brief Layout direction for buttons
@@ -102,6 +103,12 @@ public:
    * @brief Update button layout after adding/removing buttons
    */
   void updateLayout();
+
+  /**
+   * @brief Handle theme changes
+   * @param newTheme The new theme
+   */
+  void onThemeChanged(const Theme &newTheme) override;
 
   // Getter function for private Container attribute
   Container *getContainer() { return container; }

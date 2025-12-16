@@ -11,7 +11,7 @@ Theme::Theme(ThemeType type) : type(type) {
 }
 
 // This .at() is the same as doing color[role] in a normal hashmap/dictionary
-Color Theme::getColor(ColorRole role) { return colors.at(role); }
+Color Theme::getColor(ColorRole role) const { return colors.at(role); }
 
 // Don't believe this "insert" syntax was covered in class, but I wanted to use
 // a dictionary to map values of roles to associated colors. According to

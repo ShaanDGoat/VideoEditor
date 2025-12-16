@@ -1,28 +1,29 @@
 #include "Application.h"
 #include "Image.h"
 #include "Video.h"
-#include "graphics/Text.h"
 #include "assets/CompositeAssetFactory.h"
 #include "assets/DefaultAssetFactory.h"
 #include "assets/ImageAssetFactory.h"
-#include "assets/VideoAssetFactory.h"
 #include "assets/TextAssetFactory.h"
+#include "assets/VideoAssetFactory.h"
 #include "graphics/Glyph.h"
 #include "graphics/ShaderProgram.h"
+#include "graphics/Text.h"
 #include "ui/Button.h"
 #include "ui/IconButton.h"
+#include "ui/Label.h"
 #include "ui/ThemeManager.h"
 
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include <cmath>
 
 // Include glad and glfw for graphics and windowing
-#include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <glad/glad.h>
 
-static csci3081::Application* g_app_instance = nullptr;
+static csci3081::Application *g_app_instance = nullptr;
 
 static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
     if (g_app_instance) {
@@ -33,7 +34,8 @@ static void key_callback(GLFWwindow* window, int key, int scancode, int action, 
 
 namespace csci3081 {
 
-Application::Application() : blank(10,10), lowFilter(0.25*255), highFilter(0.75*255) {
+Application::Application()
+    : blank(10, 10), lowFilter(0.25 * 255), highFilter(0.75 * 255) {
 
   glfwInit();
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -52,7 +54,6 @@ Application::Application() : blank(10,10), lowFilter(0.25*255), highFilter(0.75*
 
 
   themeManager = new ThemeManager();
-  themeManager->addObserver(this);
 
   // Initialize new components
   timeline = nullptr;
@@ -107,21 +108,18 @@ void Application::addFilters() {
   // * trackColor -  the color (RGBA) of the current track texture (See Low
   // threshold filter)
 
-  
-
   filterPanel->addTextButton("None", [this]() {
     // Reset the filter
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    Track *track = this->timeline->getTrack(this->trackSelected);
     track->setFilter(NoFilter::instance());
     this->updateFilters();
   });
 
   filterPanel->addTextButton("Bright", [this]() {
-    std::string code =
-    "aggregateColor *= vec4(2.0, 2.0, 2.0, 1);\n"
-    "trackColor *= vec4(2.0, 2.0, 2.0, 1);\n";
+    std::string code = "aggregateColor *= vec4(2.0, 2.0, 2.0, 1);\n"
+                       "trackColor *= vec4(2.0, 2.0, 2.0, 1);\n";
 
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    Track *track = this->timeline->getTrack(this->trackSelected);
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
     this->updateFilters();
@@ -129,10 +127,9 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Gradient", [this]() {
     // Draw a color gradient
-    std::string code =
-    "trackColor *= vec4(pos.x , pos.y, time, 1.0);\n";
+    std::string code = "trackColor *= vec4(pos.x , pos.y, time, 1.0);\n";
 
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    Track *track = this->timeline->getTrack(this->trackSelected);
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
     this->updateFilters();
@@ -140,14 +137,14 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Low", [this]() {
     // Calculate a low threshold
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    Track *track = this->timeline->getTrack(this->trackSelected);
     track->setFilter(this->lowFilter);
     this->updateFilters();
   });
 
   filterPanel->addTextButton("High", [this]() {
-    // Calculate a high threshold 
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    // Calculate a high threshold
+    Track *track = this->timeline->getTrack(this->trackSelected);
     track->setFilter(this->highFilter);
     this->updateFilters();
   });
@@ -155,9 +152,9 @@ void Application::addFilters() {
   filterPanel->addTextButton("Greyscale", [this]() {
     // Greyscale the image
     std::string code =
-    "float grey = (trackColor.r + trackColor.g + trackColor.b) / 3.0;\n"
-    "trackColor = vec4(grey, grey, grey, trackColor.a);\n";
-    Track* track = this->timeline->getTrack(this->trackSelected);
+        "float grey = (trackColor.r + trackColor.g + trackColor.b) / 3.0;\n"
+        "trackColor = vec4(grey, grey, grey, trackColor.a);\n";
+    Track *track = this->timeline->getTrack(this->trackSelected);
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
     this->updateFilters();
@@ -165,33 +162,33 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Red", [this]() {
     // Only show the red channel
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    Track *track = this->timeline->getTrack(this->trackSelected);
     track->setFilter(this->redFilter);
     this->updateFilters();
   });
 
   filterPanel->addTextButton("Chroma", [this]() {
     // Green screen effect
-    std::string code =
-    "float greenThreshold = 0.6;\n"
-    "if (trackColor.g > greenThreshold && trackColor.r < greenThreshold && trackColor.b < greenThreshold) {\n"
-    "  trackColor.a = 0.0;\n"
-    "}\n";
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    std::string code = "float greenThreshold = 0.6;\n"
+                       "if (trackColor.g > greenThreshold && trackColor.r < "
+                       "greenThreshold && trackColor.b < greenThreshold) {\n"
+                       "  trackColor.a = 0.0;\n"
+                       "}\n";
+    Track *track = this->timeline->getTrack(this->trackSelected);
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
     this->updateFilters();
   });
 
   filterPanel->addTextButton("Circle", [this]() {
-    // Set the transparency the the trackColor to 0 if it is outside of the circle
-    std::string code =
-    "float dist = distance(pos, vec2(0.5,0.5));\n"
-    "if (dist > 0.5) {\n"
-    "  trackColor.a = 0.0;\n"
-    "}\n";
+    // Set the transparency the the trackColor to 0 if it is outside of the
+    // circle
+    std::string code = "float dist = distance(pos, vec2(0.5,0.5));\n"
+                       "if (dist > 0.5) {\n"
+                       "  trackColor.a = 0.0;\n"
+                       "}\n";
 
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    Track *track = this->timeline->getTrack(this->trackSelected);
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
     this->updateFilters();
@@ -200,10 +197,9 @@ void Application::addFilters() {
   filterPanel->addTextButton("Disolve", [this]() {
     // Set the transparency of the trackColor to disolve over time
 
-    std::string code =
-    "trackColor.a *= (1.0 - time);\n";
+    std::string code = "trackColor.a *= (1.0 - time);\n";
 
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    Track *track = this->timeline->getTrack(this->trackSelected);
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
     this->updateFilters();
@@ -212,11 +208,10 @@ void Application::addFilters() {
   filterPanel->addTextButton("Special", [this]() {
     // Come up with your own filter.
     // warm temperature filter (like red, but many colors)
-    std::string code =
-    "trackColor.r += 0.1;\n"
-    "trackColor.g += 0.05;\n"
-    "trackColor.b -= 0.05;\n";
-    Track* track = this->timeline->getTrack(this->trackSelected);
+    std::string code = "trackColor.r += 0.1;\n"
+                       "trackColor.g += 0.05;\n"
+                       "trackColor.b -= 0.05;\n";
+    Track *track = this->timeline->getTrack(this->trackSelected);
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
     this->updateFilters();
@@ -224,12 +219,12 @@ void Application::addFilters() {
 }
 
 void Application::updateFilters() {
-    std::vector<std::string> trackFilters;
-    for (int i = 0; i < this->timeline->getTrackCount(); i++) {
-      Track* track = this->timeline->getTrack(i);
-      trackFilters.push_back(track->getFilter().GetGPUCode());
-    }
-    this->trackShader->update(trackFilters);
+  std::vector<std::string> trackFilters;
+  for (int i = 0; i < this->timeline->getTrackCount(); i++) {
+    Track *track = this->timeline->getTrack(i);
+    trackFilters.push_back(track->getFilter().GetGPUCode());
+  }
+  this->trackShader->update(trackFilters);
 }
 
 int Application::run(int argc, char *argv[]) {
@@ -290,32 +285,25 @@ int Application::run(int argc, char *argv[]) {
   const float TRACKS_HEIGHT = 0.38f;         // Tracks section height
 
   // Create UI labels at top of each section
-  Text assetsLabel("Assets", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *assetsImage = assetsLabel.renderToImage();
-  labels.push_back(new Glyph(0.02, 0.0, 0.09, TITLE_HEIGHT, *assetsImage));
-  delete assetsImage;
+  Label *assetsLabel = new Label(0.02, 0.0, 0.09, TITLE_HEIGHT, "Assets",
+                                 ColorRole::TEXT_PRIMARY, 40);
+  labels.push_back(assetsLabel);
+  themeManager->addObserver(assetsLabel);
 
-  Text viewportLabel("Viewport",
-                     themeManager->getColor(ColorRole::TEXT_PRIMARY), 40);
-  Image *viewportImage = viewportLabel.renderToImage();
-  labels.push_back(
-      new Glyph(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
-  delete viewportImage;
+  Label *viewportLabel = new Label(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT,
+                                   "Viewport", ColorRole::TEXT_PRIMARY, 40);
+  labels.push_back(viewportLabel);
+  themeManager->addObserver(viewportLabel);
 
-  Text exportLabel("Export", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *exportImage = exportLabel.renderToImage();
-  labels.push_back(
-      new Glyph(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
-  delete exportImage;
+  Label *exportLabel = new Label(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT,
+                                 "Export", ColorRole::TEXT_PRIMARY, 40);
+  labels.push_back(exportLabel);
+  themeManager->addObserver(exportLabel);
 
-  Text tracksLabel("Tracks", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *tracksImage = tracksLabel.renderToImage();
-  labels.push_back(
-      new Glyph(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1, 0.05, *tracksImage));
-  delete tracksImage;
+  Label *tracksLabel = new Label(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1,
+                                 0.05, "Tracks", ColorRole::TEXT_PRIMARY, 40);
+  labels.push_back(tracksLabel);
+  themeManager->addObserver(tracksLabel);
 
   // Create thumbnail buttons in ASSET AREA (blue section)
   for (int i = 0; i < assets.size(); i++) {
@@ -358,6 +346,8 @@ int Application::run(int argc, char *argv[]) {
       0.0f, TITLE_HEIGHT + ASSET_THUMBNAIL_HEIGHT, ASSET_AREA_WIDTH,
       ASSET_ACTIONS_HEIGHT, themeManager->getColor(ColorRole::PANEL_BACKGROUND),
       ButtonPanel::LayoutDirection::HORIZONTAL);
+
+  themeManager->addObserver(assetActionsPanel);
 
   // Calculate explicit button width for 2 buttons side-by-side
   // Width = (total_width - 2*padding - spacing) / 2
@@ -442,6 +432,7 @@ int Application::run(int argc, char *argv[]) {
       VIEWPORT_X, TITLE_HEIGHT + VIEWPORT_HEIGHT, VIEWPORT_WIDTH,
       ASSET_ACTIONS_HEIGHT, themeManager->getColor(ColorRole::PANEL_BACKGROUND),
       ButtonPanel::LayoutDirection::HORIZONTAL);
+  themeManager->addObserver(filterPanel);
 
   filterPanel->setButtonSize(buttonWidth / 1.2, ASSET_ACTIONS_HEIGHT * 0.7);
   filterPanel->setButtonSpacing(spacing);
@@ -470,6 +461,7 @@ int Application::run(int argc, char *argv[]) {
                       TRACK_ACTIONS_WIDTH, TRACKS_HEIGHT - 0.05f,
                       themeManager->getColor(ColorRole::PANEL_BACKGROUND),
                       ButtonPanel::LayoutDirection::VERTICAL);
+  themeManager->addObserver(trackActionsPanel);
 
   // Make buttons have spacing and reasonable size
   trackActionsPanel->setButtonSpacing(0.01f);
@@ -559,6 +551,8 @@ int Application::run(int argc, char *argv[]) {
   exportMenuView =
       new ExportMenuView(EXPORT_MENU_X, TITLE_HEIGHT, EXPORT_MENU_WIDTH,
                          VIEWPORT_HEIGHT, exportMenuModel);
+  themeManager->addObserver(exportMenuView);
+
   exportMenuController =
       new ExportMenuController(exportMenuModel, exportMenuView, exportFacade);
   exportMenuView->setController(exportMenuController);
@@ -580,7 +574,8 @@ int Application::run(int argc, char *argv[]) {
   // Texture videoTexture(image);
   trackShader = new TrackShader();
   updateFilters();
-  video = new Glyph(VIEWPORT_X, TITLE_HEIGHT, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, trackShader);
+  video = new Glyph(VIEWPORT_X, TITLE_HEIGHT, VIEWPORT_WIDTH, VIEWPORT_HEIGHT,
+                    trackShader);
   video->setTextures(trackTextures);
   // video.addTexture(videoTexture);
 
@@ -787,12 +782,10 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     std::cout << "[pause/play] key" << std::endl;
     togglePlayPause();
     return;
-  }
-  else if (key == 263) { // left
+  } else if (key == 263) { // left
     std::cout << "[skipBackward]" << std::endl;
     skipBackward();
-  }
-  else if (key == 262) { // left
+  } else if (key == 262) { // left
     std::cout << "[skipForward]" << std::endl;
     skipForward();
   }
@@ -844,11 +837,12 @@ void Application::skipForward() {
   }
 
   timeline->setCurrentTime(newTime);
-  std::cout << "[skipForward] time = " << newTime << "s, max = " << maxTime << "s\n";
+  std::cout << "[skipForward] time = " << newTime << "s, max = " << maxTime
+            << "s\n";
 }
 
 void Application::skipBackward() {
-  double step = 1.0 / frame_rate;  // ~one frame
+  double step = 1.0 / frame_rate; // ~one frame
   double current = timeline->getCurrentTime();
 
   double newTime = current - step;
@@ -1166,58 +1160,4 @@ void Application::onMouseClick(int button, int action, int mods) {
     exportMenuController->onMouseClick(button, action, mods);
   }
 }
-
-void Application::onThemeChanged(const Theme &newTheme) {
-  assetActionsPanel->getContainer()->setBackgroundColor(
-      themeManager->getColor(ColorRole::PANEL_BACKGROUND));
-
-  filterPanel->getContainer()->setBackgroundColor(
-      themeManager->getColor(ColorRole::PANEL_BACKGROUND));
-
-  trackActionsPanel->getContainer()->setBackgroundColor(
-      themeManager->getColor(ColorRole::PANEL_BACKGROUND));
-
-  exportMenuView->getContainer()->setBackgroundColor(
-      themeManager->getColor(ColorRole::CONTAINER_BACKGROUND));
-
-  // rebuild all text labels
-  for (Glyph *label : labels) {
-    delete label;
-  }
-  labels.clear();
-
-  const float TITLE_HEIGHT = 0.035f;
-  const float VIEWPORT_X = 0.35f;
-  const float EXPORT_MENU_X = 0.92f;
-  const float TRACK_ACTIONS_WIDTH = 0.08f;
-  const float TRACKS_Y = 0.62f;
-
-  Text assetsLabel("Assets", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *assetsImage = assetsLabel.renderToImage();
-  labels.push_back(new Glyph(0.02, 0.0, 0.09, TITLE_HEIGHT, *assetsImage));
-  delete assetsImage;
-
-  Text viewportLabel("Viewport",
-                     themeManager->getColor(ColorRole::TEXT_PRIMARY), 40);
-  Image *viewportImage = viewportLabel.renderToImage();
-  labels.push_back(
-      new Glyph(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
-  delete viewportImage;
-
-  Text exportLabel("Export", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *exportImage = exportLabel.renderToImage();
-  labels.push_back(
-      new Glyph(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
-  delete exportImage;
-
-  Text tracksLabel("Tracks", themeManager->getColor(ColorRole::TEXT_PRIMARY),
-                   40);
-  Image *tracksImage = tracksLabel.renderToImage();
-  labels.push_back(
-      new Glyph(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1, 0.05, *tracksImage));
-  delete tracksImage;
-}
-
 } // namespace csci3081

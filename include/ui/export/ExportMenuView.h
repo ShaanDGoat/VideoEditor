@@ -1,9 +1,10 @@
 #ifndef EXPORT_MENU_VIEW_H_
 #define EXPORT_MENU_VIEW_H_
 
-#include "ui/export/ExportMenuModel.h"
 #include "ui/Container.h"
 #include "ui/TextButton.h"
+#include "ui/ThemeManager.h"
+#include "ui/export/ExportMenuModel.h"
 #include <vector>
 
 namespace csci3081 {
@@ -26,7 +27,7 @@ class ExportMenuController;
  * - Selecting export format (PNG, JPEG, BMP)
  * - Exporting the current asset
  */
-class ExportMenuView {
+class ExportMenuView : public IThemeObserver {
 public:
   /**
    * @brief Create an export menu view
@@ -74,6 +75,12 @@ public:
 
   // Get the container of the export menu to change its color
   Container *getContainer() { return container; }
+
+  /**
+   * @brief Handle theme changes
+   * @param newTheme The new theme
+   */
+  void onThemeChanged(const Theme &newTheme) override;
 
 private:
   ExportMenuModel *model;
