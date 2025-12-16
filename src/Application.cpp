@@ -50,7 +50,6 @@ Application::Application()
   glfwSetKeyCallback(window->getWindow(), key_callback);
 
   themeManager = new ThemeManager();
-  themeManager->addObserver(this);
 
   // Initialize new components
   timeline = nullptr;
@@ -1054,7 +1053,4 @@ void Application::onMouseClick(int button, int action, int mods) {
     exportMenuController->onMouseClick(button, action, mods);
   }
 }
-
-void Application::onThemeChanged(const Theme &newTheme) {}
-
 } // namespace csci3081
