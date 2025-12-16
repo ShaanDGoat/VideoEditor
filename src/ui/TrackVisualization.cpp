@@ -4,6 +4,7 @@
 #include <iostream>
 #include <iomanip>
 #include <sstream>
+#include <map>
 
 namespace csci3081 {
 
@@ -39,22 +40,23 @@ void TrackVisualization::draw(int selectedTrack, int selectedEntry, double curre
 
 void TrackVisualization::drawTimeRuler(double totalDuration) const {
   // Create colored image for ruler background
-  ColorRect rulerBgColor(10, 10, Color(40, 40, 40, 255));
-  Glyph rulerBg(x, y, w, TIME_RULER_HEIGHT, rulerBgColor.getImage());
+  static ColorRect rulerBgColor(10, 10, Color(40, 40, 40, 255));
+  static Glyph rulerBg(x, y, w, TIME_RULER_HEIGHT, rulerBgColor.getImage());
   rulerBg.draw();
 
   // Draw time markers every second (or scaled based on duration)
   int numMarkers = 10;
   double timeStep = totalDuration / numMarkers;
 
-  ColorRect markerColor(2, 10, Color(150, 150, 150, 255));
+  static ColorRect markerColor(2, 10, Color(150, 150, 150, 255));
 
   for (int i = 0; i <= numMarkers; i++) {
     double time = i * timeStep;
     float markerX = getXForTime(time);
 
     // Draw marker line
-    Glyph marker(markerX, y, 0.002f, TIME_RULER_HEIGHT, markerColor.getImage());
+    static Glyph marker(markerX, y, 0.002f, TIME_RULER_HEIGHT, markerColor.getImage());
+    marker.setQuad(markerX, y, 0.002f, TIME_RULER_HEIGHT);
     marker.draw();
 
     // TODO: Draw time text labels (would need Text rendering)
@@ -65,19 +67,22 @@ void TrackVisualization::drawTrack(const Track* track, size_t trackIndex, bool i
   float trackY = getTrackY(trackIndex);
 
   // Draw track background
-  Color bgColor = isSelected ? Color(80, 80, 100, 255) : Color(50, 50, 60, 255);
-  ColorRect trackBgColor(10, 10, bgColor);
-  Glyph trackBg(x, trackY, w, TRACK_HEIGHT, trackBgColor.getImage());
+  static Color bgColor = isSelected ? Color(80, 80, 100, 255) : Color(50, 50, 60, 255);
+  static ColorRect trackBgColor(10, 10, bgColor);
+  static Glyph trackBg(x, trackY, w, TRACK_HEIGHT, trackBgColor.getImage());
+  trackBg.setQuad(x, trackY, w, TRACK_HEIGHT);
   trackBg.draw();
 
   // Draw track border
   if (isSelected) {
-    ColorRect borderColor(10, 2, Color(0, 255, 255, 255));
+    static ColorRect borderColor(10, 2, Color(0, 255, 255, 255));
     // Top border
-    Glyph border1(x, trackY, w, 0.002f, borderColor.getImage());
+    static Glyph border1(x, trackY, w, 0.002f, borderColor.getImage());
+    border1.setQuad(x, trackY, w, 0.002f);
     border1.draw();
     // Bottom border
     Glyph border2(x, trackY + TRACK_HEIGHT, w, 0.002f, borderColor.getImage());
+    border2.setQuad(x, trackY + TRACK_HEIGHT, w, 0.002f);
     border2.draw();
   }
 
@@ -100,29 +105,42 @@ void TrackVisualization::drawEntry(const TimelineEntry& entry, float trackY,
   IAsset* asset = entry.getAsset();
   if (asset) {
     const Image& thumbnail = asset->getThumbnail();
-    Glyph entryRect(entryX, trackY + 0.005f, entryW, TRACK_HEIGHT - 0.01f, thumbnail);
+    static Glyph entryRect(entryX, trackY + 0.005f, entryW, TRACK_HEIGHT - 0.01f, thumbnail);
+    static std::map<IAsset*, Texture*> thumbnails;
+    if (thumbnails.find(asset) == thumbnails.end()) {
+      thumbnails[asset] = new Texture(thumbnail);
+    }
+    std::vector<Texture*> texArray;
+    texArray.push_back(thumbnails[asset]);
+    entryRect.setTextures(texArray);
+    entryRect.setQuad(entryX, trackY + 0.005f, entryW, TRACK_HEIGHT - 0.01f);
     entryRect.draw();
   } else {
     // Fallback to colored rectangle if no asset
-    ColorRect entryColor(10, 10, color);
-    Glyph entryRect(entryX, trackY + 0.005f, entryW, TRACK_HEIGHT - 0.01f, entryColor.getImage());
+    static ColorRect entryColor(10, 10, color);
+    static Glyph entryRect(entryX, trackY + 0.005f, entryW, TRACK_HEIGHT - 0.01f, entryColor.getImage());
+    entryRect.setQuad(entryX, trackY + 0.005f, entryW, TRACK_HEIGHT - 0.01f);
     entryRect.draw();
   }
 
   // Draw selection border
   if (isSelected) {
-    ColorRect borderColor(10, 3, Color(255, 255, 0, 255));
+    static ColorRect borderColor(10, 3, Color(255, 255, 0, 255));
     // Top border
-    Glyph border1(entryX, trackY + 0.005f, entryW, 0.003f, borderColor.getImage());
+    static Glyph border1(entryX, trackY + 0.005f, entryW, 0.003f, borderColor.getImage());
+    border1.setQuad(entryX, trackY + 0.005f, entryW, 0.003f);
     border1.draw();
     // Bottom border
-    Glyph border2(entryX, trackY + TRACK_HEIGHT - 0.008f, entryW, 0.003f, borderColor.getImage());
+    static Glyph border2(entryX, trackY + TRACK_HEIGHT - 0.008f, entryW, 0.003f, borderColor.getImage());
+    border2.setQuad(entryX, trackY + TRACK_HEIGHT - 0.008f, entryW, 0.003f);
     border2.draw();
     // Left border
-    Glyph border3(entryX, trackY + 0.005f, 0.003f, TRACK_HEIGHT - 0.01f, borderColor.getImage());
+    static Glyph border3(entryX, trackY + 0.005f, 0.003f, TRACK_HEIGHT - 0.01f, borderColor.getImage());
+    border3.setQuad(entryX, trackY + 0.005f, 0.003f, TRACK_HEIGHT - 0.01f);
     border3.draw();
     // Right border
-    Glyph border4(entryX + entryW - 0.003f, trackY + 0.005f, 0.003f, TRACK_HEIGHT - 0.01f, borderColor.getImage());
+    static Glyph border4(entryX + entryW - 0.003f, trackY + 0.005f, 0.003f, TRACK_HEIGHT - 0.01f, borderColor.getImage());
+    border4.setQuad(entryX + entryW - 0.003f, trackY + 0.005f, 0.003f, TRACK_HEIGHT - 0.01f);
     border4.draw();
   }
 }
@@ -131,8 +149,9 @@ void TrackVisualization::drawPlayhead(double currentTime) const {
   float playheadX = getXForTime(currentTime);
 
   // Draw playhead line (red vertical line)
-  ColorRect playheadColor(3, 10, Color(255, 50, 50, 255));
-  Glyph playhead(playheadX, y, 0.003f, h, playheadColor.getImage());
+  static ColorRect playheadColor(3, 10, Color(255, 50, 50, 255));
+  static Glyph playhead(playheadX, y, 0.003f, h, playheadColor.getImage());
+  playhead.setQuad(playheadX, y, 0.003f, h);
   playhead.draw();
 }
 
