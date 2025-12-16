@@ -787,7 +787,7 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     return;
   }
 }
-
+ 
 void Application::addSelectedAssetToSelectedTrack() {
   std::cout << "Add to Track clicked" << std::endl;
 
