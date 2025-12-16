@@ -43,6 +43,7 @@ private:
   void skipForward();
   void skipBackward();
   void createNewTrack();
+  void addSelectedAssetToSelectedTrack();
   
   Window *window;
   ThemeManager *themeManager;
@@ -86,7 +87,7 @@ private:
   ExportMenuModel *exportMenuModel;
   ExportMenuView *exportMenuView;
   ExportMenuController *exportMenuController;
-
+ 
   // Video playback members
   VideoReaderState video_state;
   Image *video_frame;
