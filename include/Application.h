@@ -47,7 +47,7 @@ private:
   void togglePlayPause();
   void skipForward();
   void skipBackward();
-
+  void jumpToStart();
   Window *window;
   ThemeManager *themeManager;
   std::vector<Button *> buttons;
