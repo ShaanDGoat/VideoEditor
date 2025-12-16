@@ -800,6 +800,10 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     std::cout << "[jumpToStart]" << std::endl;
     jumpToStart();
   }
+  else if (key == 269){
+    std::cout << "[jumpToEnd]" << std::endl;
+    jumpToEnd();
+  }
   else {
     std::cout << "No shortcut found" << std::endl;
     return;
@@ -808,6 +812,10 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
 
 void Application::jumpToStart() {
   timeline->setCurrentTime(0.0);
+}
+
+void Application::jumpToEnd() {
+  timeline->setCurrentTime(timeline->getTotalDuration());
 }
 
 void Application::createNewTrack() {

@@ -46,6 +46,7 @@ private:
   void skipForward();
   void skipBackward();
   void jumpToStart();
+  void jumpToEnd();
   
   Window *window;
   ThemeManager *themeManager;
