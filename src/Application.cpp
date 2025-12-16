@@ -825,11 +825,11 @@ void Application::onKeyPress(int key, int scancode, int action, int mods) {
     std::cout << "[skipForward]" << std::endl;
     skipForward();
   }
-  else if (key == 268){
+  else if (key == 79){ // O
     std::cout << "[jumpToStart]" << std::endl;
     jumpToStart();
   }
-  else if (key == 269){
+  else if (key == 80){ // P
     std::cout << "[jumpToEnd]" << std::endl;
     jumpToEnd();
   }
