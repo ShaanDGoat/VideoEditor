@@ -5,13 +5,17 @@ namespace csci3081 {
 Theme::Theme(ThemeType type) : type(type) {
   if (type == ThemeType::DARK) {
     initializeDarkTheme();
-  } else {
+  } else if (type == ThemeType::LIGHT) {
     initializeLightTheme();
   }
 }
 
+Theme::Theme(const std::map<ColorRole, Color>& customColors) : type(ThemeType::CUSTOM) {
+  this->colors = customColors;
+}
+
 // This .at() is the same as doing color[role] in a normal hashmap/dictionary
-Color Theme::getColor(ColorRole role) { return colors.at(role); }
+Color Theme::getColor(ColorRole role) const { return colors.at(role); }
 
 // Don't believe this "insert" syntax was covered in class, but I wanted to use
 // a dictionary to map values of roles to associated colors. According to
@@ -24,16 +28,6 @@ void Theme::initializeDarkTheme() {
 
   // Text
   colors.insert({ColorRole::TEXT_PRIMARY, Color(255, 255, 255, 255)});
-  colors.insert({ColorRole::TEXT_BUTTON, Color(255, 255, 255, 255)});
-}
-
-void Theme::initializeGrayTheme() {
-  colors.insert({ColorRole::WINDOW_BACKGROUND, Color(128, 128, 128, 255)});
-  colors.insert({ColorRole::PANEL_BACKGROUND, Color(150, 150, 150, 255)});
-  colors.insert({ColorRole::CONTAINER_BACKGROUND, Color(140, 140, 140, 255)});
-
-  colors.insert({ColorRole::TEXT_PRIMARY, Color(20, 20, 20, 255)});
-  colors.insert({ColorRole::TEXT_BUTTON, Color(20, 20, 20, 255)});
 }
 
 void Theme::initializeLightTheme() {
@@ -42,7 +36,6 @@ void Theme::initializeLightTheme() {
   colors.insert({ColorRole::CONTAINER_BACKGROUND, Color(235, 235, 235, 255)});
 
   colors.insert({ColorRole::TEXT_PRIMARY, Color(33, 33, 33, 255)});
-  colors.insert({ColorRole::TEXT_BUTTON, Color(33, 33, 33, 255)});
 }
 
 } // namespace csci3081
