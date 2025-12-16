@@ -26,14 +26,6 @@ void Theme::initializeDarkTheme() {
   colors.insert({ColorRole::TEXT_PRIMARY, Color(255, 255, 255, 255)});
 }
 
-void Theme::initializeGrayTheme() {
-  colors.insert({ColorRole::WINDOW_BACKGROUND, Color(128, 128, 128, 255)});
-  colors.insert({ColorRole::PANEL_BACKGROUND, Color(150, 150, 150, 255)});
-  colors.insert({ColorRole::CONTAINER_BACKGROUND, Color(140, 140, 140, 255)});
-
-  colors.insert({ColorRole::TEXT_PRIMARY, Color(20, 20, 20, 255)});
-}
-
 void Theme::initializeLightTheme() {
   colors.insert({ColorRole::WINDOW_BACKGROUND, Color(245, 245, 245, 255)});
   colors.insert({ColorRole::PANEL_BACKGROUND, Color(220, 220, 220, 255)});

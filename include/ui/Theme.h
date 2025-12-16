@@ -28,7 +28,6 @@ private:
   // for my use case.
   std::map<ColorRole, Color> colors;
   void initializeDarkTheme();
-  void initializeGrayTheme();
   void initializeLightTheme();
 };
 
