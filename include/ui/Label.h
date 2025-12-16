@@ -4,6 +4,7 @@
 #include "graphics/Color.h"
 #include "graphics/Glyph.h"
 #include "graphics/Text.h"
+#include "graphics/Texture.h"
 #include "ui/ThemeManager.h"
 #include <string>
 
@@ -34,6 +35,7 @@ public:
 private:
   Text *textRenderer;
   Image *textImage;
+  Texture *labelTexture;
   ColorRole colorRole;
   std::string text;
   int fontSize;
