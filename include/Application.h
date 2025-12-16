@@ -3,25 +3,26 @@
 
 #include "assets/IAssetFactory.h"
 #include "export/ExportFacade.h"
+#include "filters/RedFilter.h"
+#include "filters/ThresholdFilter.h"
 #include "graphics/Window.h"
 #include "timeline/Timeline.h"
 #include "ui/Button.h"
 #include "ui/ButtonPanel.h"
+#include "ui/Theme.h"
+#include "ui/ThemeManager.h"
+#include "ui/CustomThemePanel.h"
 #include "ui/TrackVisualization.h"
 #include "ui/export/ExportMenuController.h"
 #include "ui/export/ExportMenuModel.h"
 #include "ui/export/ExportMenuView.h"
 #include "video_reader.hpp"
-#include "ui/Theme.h"
-#include "ui/ThemeManager.h"
 #include <chrono>
 #include <vector>
-#include "filters/ThresholdFilter.h"
-#include "filters/RedFilter.h"
 
 namespace csci3081 {
 
-class Application : public IWindowObserver, public IThemeObserver {
+class Application : public IWindowObserver {
 public:
   Application();
   ~Application();
@@ -30,9 +31,10 @@ public:
   void onResize(float width, float height) {}
   void onMouseMove(float x, float y);
   void onMouseClick(int button, int action, int mods);
-  void onThemeChanged(const Theme &newTheme) override;
   // keyboard shortcuts
   void onKeyPress(int key, int scancode, int action, int mods);
+    // char handling
+  void onChar(unsigned int codepoint);
 
   void addFilters();
   void updateFilters();
@@ -49,8 +51,6 @@ private:
   void jumpToEnd();
   void nextTrack();
   void previousTrack();
-
-  
   Window *window;
   ThemeManager *themeManager;
   std::vector<Button *> buttons;
@@ -86,6 +86,7 @@ private:
   ButtonPanel *assetActionsPanel;
   ButtonPanel *trackActionsPanel;
   ButtonPanel *filterPanel;
+  CustomThemePanel *customThemePanel;
   TrackVisualization *trackVisualization;
 
   // Export menu (MVC pattern)
